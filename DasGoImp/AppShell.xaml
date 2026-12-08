@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="DasGoImp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:DasGoImp"
+    Title="DasGoImp"
+    Shell.TabBarBackgroundColor="#F7F7F7"
+    Shell.TabBarForegroundColor="#F6A000"
+    Shell.TabBarTitleColor="#F6A000"
+    Shell.TabBarUnselectedColor="#8F8F8F">
+
+    <TabBar>
+        <Tab Title="Home" Icon="home.svg" Route="home">
+            <ShellContent ContentTemplate="{DataTemplate local:HomePage}" />
+        </Tab>
+        <Tab Title="Saved" Icon="saved.svg" Route="saved">
+            <ShellContent ContentTemplate="{DataTemplate local:SavedRoutesPage}" />
+        </Tab>
+        <Tab Title="Q&amp;A" Icon="qa.svg" Route="qa">
+            <ShellContent ContentTemplate="{DataTemplate local:QaPage}" />
+        </Tab>
+        <Tab Title="Profile" Icon="profile.svg" Route="profile">
+            <ShellContent ContentTemplate="{DataTemplate local:ProfilePage}" />
+        </Tab>
+    </TabBar>
+</Shell>

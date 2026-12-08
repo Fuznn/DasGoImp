@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.Views.Components.RideDetailsPanel">
+    <ScrollView>
+        <VerticalStackLayout Padding="22,4,22,28" Spacing="20">
+            <!-- Route Summary & Fare Card -->
+            <Border StrokeThickness="0"
+                    BackgroundColor="White"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="20,18">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.10" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFareCardTapped" />
+                </Border.GestureRecognizers>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                        <Label x:Name="RouteTitleLabel"
+                               Text="STI Dasmarinas - SM City Dasmarinas"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#111111"
+                               LineBreakMode="WordWrap" />
+                        <Label x:Name="RouteStatsLabel"
+                               Text="1 km - 16 mins - 1 Ride - No transfer"
+                               FontSize="12"
+                               TextColor="#4F4F4F" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         VerticalOptions="End"
+                                         HorizontalOptions="End"
+                                         Spacing="2"
+                                         Margin="0,12,0,0">
+                        <Label x:Name="TotalFareLabel"
+                               Text="₱13.00"
+                               FontSize="22"
+                               FontAttributes="Bold"
+                               TextColor="#111111"
+                               HorizontalTextAlignment="End" />
+                        <Label Text="Est. total fare"
+                               FontSize="13"
+                               TextColor="#4F4F4F"
+                               HorizontalTextAlignment="End" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- McRAPTOR Recommendations Section -->
+            <VerticalStackLayout Spacing="12">
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <Border WidthRequest="26"
+                            HeightRequest="26"
+                            Stroke="#F6A000"
+                            StrokeThickness="2"
+                            BackgroundColor="White"
+                            StrokeShape="RoundRectangle 13">
+                        <Label Text="👍"
+                               FontSize="12"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Recommendations"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#111111"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout x:Name="RecommendationsHost"
+                                           Spacing="14"
+                                           Padding="2,4,12,8" />
+                </ScrollView>
+            </VerticalStackLayout>
+
+            <!-- Dynamic Multi-Leg Trip Guide -->
+            <components:TripGuideTimelineView x:Name="TripGuideView" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>
+

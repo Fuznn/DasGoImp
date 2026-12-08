@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DasGoImp.Views.Components.TripGuideTimelineView">
+    <Border StrokeThickness="0"
+            BackgroundColor="White"
+            StrokeShape="RoundRectangle 18"
+            Padding="20,20,20,24">
+        <Border.Shadow>
+            <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.10" />
+        </Border.Shadow>
+
+        <VerticalStackLayout Spacing="16">
+            <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                <Border WidthRequest="32"
+                        HeightRequest="32"
+                        StrokeThickness="0"
+                        BackgroundColor="#FDF0A6"
+                        StrokeShape="RoundRectangle 16">
+                    <Label Text="⑂"
+                           FontSize="18"
+                           TextColor="#8B7314"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                <Label Text="Trip - Guide"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="#111111"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout x:Name="StepsHost"
+                                 Spacing="0"
+                                 Margin="8,0,0,0" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>
+

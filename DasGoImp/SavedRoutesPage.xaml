@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:DasGoImp"
+             x:Class="DasGoImp.SavedRoutesPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8F8F8">
+    <Grid RowDefinitions="68,*" BackgroundColor="#F8F8F8">
+        <Grid Grid.Row="0" BackgroundColor="#F6A000">
+            <Label Text="SAVED ROUTES"
+                   TextColor="White"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <CollectionView x:Name="SavedRoutesList"
+                        Grid.Row="1"
+                        SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32"
+                                     VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Spacing="8">
+                    <Label Text="No saved routes yet.&#10;Save a route from the route planner to see it here."
+                           TextColor="#777777"
+                           FontSize="15"
+                           HorizontalTextAlignment="Center"
+                           LineHeight="1.35" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:RouteSelection">
+                    <VerticalStackLayout Spacing="0">
+                        <Button Text="{Binding RouteTitle, StringFormat='📍   {0}'}"
+                                TextColor="#3D3D3D"
+                                FontSize="17"
+                                FontAttributes="Bold"
+                                ContentLayout="Left,0"
+                                BackgroundColor="Transparent"
+                                Padding="27,18"
+                                MinimumHeightRequest="88"
+                                CommandParameter="{Binding .}"
+                                Clicked="OnRouteClicked" />
+                        <BoxView HeightRequest="1" Color="#D5D5D5" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

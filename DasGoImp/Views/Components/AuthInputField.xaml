@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.Views.Components.AuthInputField">
+    <VerticalStackLayout Spacing="6">
+        <Label x:Name="FieldLabel"
+               FontSize="13"
+               FontAttributes="Bold"
+               TextColor="#222222"
+               Margin="4,0,0,0" />
+
+        <Border x:Name="InputBorder"
+                Stroke="#BDBDBD"
+                StrokeThickness="1"
+                BackgroundColor="White"
+                StrokeShape="RoundRectangle 14"
+                HeightRequest="48"
+                Padding="14,0,10,0">
+            <Grid ColumnDefinitions="24,*,Auto"
+                  ColumnSpacing="10"
+                  VerticalOptions="Center">
+                <Image x:Name="LeadingIcon"
+                       Grid.Column="0"
+                       WidthRequest="18"
+                       HeightRequest="18"
+                       VerticalOptions="Center"
+                       HorizontalOptions="Center" />
+
+                <components:AuthEntry x:Name="InputEntry"
+                                      Grid.Column="1"
+                                      FontSize="14"
+                                      TextColor="#111111"
+                                      PlaceholderColor="#A8A8A8"
+                                      BackgroundColor="Transparent"
+                                      VerticalOptions="Center"
+                                      MinimumHeightRequest="40"
+                                      Focused="OnInputFocused"
+                                      Unfocused="OnInputUnfocused"
+                                      TextChanged="OnInputTextChanged"
+                                      Completed="OnInputCompleted" />
+
+                <ImageButton x:Name="PasswordToggleButton"
+                             Grid.Column="2"
+                             Source="auth_eye_off.svg"
+                             WidthRequest="28"
+                             HeightRequest="28"
+                             Padding="4"
+                             BackgroundColor="Transparent"
+                             IsVisible="False"
+                             VerticalOptions="Center"
+                             Clicked="OnPasswordToggleClicked"
+                             SemanticProperties.Description="Toggle password visibility" />
+            </Grid>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>
+

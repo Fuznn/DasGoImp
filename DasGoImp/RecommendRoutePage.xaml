@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.RecommendRoutePage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#E8F1F2">
+    <Grid IsClippedToBounds="True">
+        <!-- Full-Bleed Map Behind Draggable Sheet -->
+        <WebView x:Name="MapWebView"
+                 Source="about:blank"
+                 HorizontalOptions="Fill"
+                 VerticalOptions="Fill"
+                 Navigated="OnMapNavigated"
+                 SemanticProperties.Description="Interactive map showing selected route" />
+
+        <!-- Back Button over Map -->
+        <Button x:Name="MapBackButton"
+                Text="←"
+                FontSize="22"
+                TextColor="#111111"
+                BackgroundColor="White"
+                CornerRadius="20"
+                WidthRequest="40"
+                HeightRequest="40"
+                Padding="0"
+                HorizontalOptions="Start"
+                VerticalOptions="Start"
+                Margin="16,16,0,0"
+                Clicked="OnBackClicked"
+                SemanticProperties.Hint="Go back">
+            <Button.Shadow>
+                <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.16" />
+            </Button.Shadow>
+        </Button>
+
+        <!-- Floating Map Controls (Track Above Sheet Edge) -->
+        <VerticalStackLayout x:Name="MapControlsOverlay"
+                             HorizontalOptions="End"
+                             VerticalOptions="End"
+                             Margin="0,0,16,0"
+                             Spacing="10">
+            <Border WidthRequest="44"
+                    HeightRequest="44"
+                    StrokeThickness="0"
+                    BackgroundColor="White"
+                    StrokeShape="RoundRectangle 22"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Fit route on map"
+                    SemanticProperties.Hint="Zoom map to show the entire route">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.18" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnRefitRouteTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M4,9 L4,4 L9,4 M15,4 L20,4 L20,9 M20,15 L20,20 L15,20 M9,20 L4,20 L4,15"
+                      Stroke="#333333"
+                      StrokeThickness="2"
+                      StrokeLineCap="Round"
+                      StrokeLineJoin="Round"
+                      WidthRequest="20"
+                      HeightRequest="20"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center" />
+            </Border>
+
+            <components:CurrentLocationButton x:Name="LocateButton"
+                                              Clicked="OnLocateClicked" />
+        </VerticalStackLayout>
+
+        <!-- Collapsible Draggable Bottom Sheet Hosting All Route Pipeline Steps -->
+        <components:DraggableBottomSheet x:Name="BottomSheet"
+                                         ExpandedRatio="0.88"
+                                         HalfRatio="0.64"
+                                         CollapsedHeight="96"
+                                         InitialState="Half"
+                                         StateChanged="OnBottomSheetStateChanged"
+                                         VisibleHeightChanged="OnBottomSheetVisibleHeightChanged">
+            <components:DraggableBottomSheet.HeaderContent>
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="8"
+                      VerticalOptions="Center">
+                    <Border x:Name="SheetBackButton"
+                            Grid.Column="0"
+                            IsVisible="False"
+                            WidthRequest="36"
+                            HeightRequest="36"
+                            StrokeThickness="0"
+                            BackgroundColor="Transparent"
+                            StrokeShape="RoundRectangle 18"
+                            VerticalOptions="Center"
+                            SemanticProperties.Description="Back"
+                            SemanticProperties.Hint="Return to previous sheet view">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackClicked" />
+                        </Border.GestureRecognizers>
+                        <Path Data="M15,6 L9,12 L15,18"
+                              Stroke="#3A3A3A"
+                              StrokeThickness="2.4"
+                              StrokeLineCap="Round"
+                              StrokeLineJoin="Round"
+                              WidthRequest="24"
+                              HeightRequest="24"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         Padding="6,0,0,0"
+                                         Spacing="2"
+                                         VerticalOptions="Center">
+                        <Label x:Name="SheetTitleLabel"
+                               Text="Route Overview"
+                               FontSize="19"
+                               FontAttributes="Bold"
+                               TextColor="#111111"
+                               LineBreakMode="TailTruncation" />
+                        <Label x:Name="CollapsedRouteSubtitle"
+                               IsVisible="False"
+                               FontSize="12"
+                               TextColor="#666666"
+                               LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+
+                    <Border x:Name="CollapsedSummaryPill"
+                            Grid.Column="2"
+                            IsVisible="False"
+                            StrokeThickness="0"
+                            BackgroundColor="#FFF3DC"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10,4"
+                            VerticalOptions="Center">
+                        <Label x:Name="CollapsedSummaryLabel"
+                               Text="₱13.00 · 16m"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="#B86B00" />
+                    </Border>
+                </Grid>
+            </components:DraggableBottomSheet.HeaderContent>
+
+            <components:DraggableBottomSheet.BodyContent>
+                <Grid x:Name="SheetStepContainer">
+                    <components:RouteOverviewPanel x:Name="OverviewPanel"
+                                                   IsVisible="True" />
+                    <components:RideDetailsPanel x:Name="RideDetailsPanel"
+                                                 IsVisible="False" />
+                    <components:EstimatedFarePanel x:Name="EstimatedFarePanel"
+                                                   IsVisible="False" />
+                </Grid>
+            </components:DraggableBottomSheet.BodyContent>
+        </components:DraggableBottomSheet>
+    </Grid>
+</ContentPage>

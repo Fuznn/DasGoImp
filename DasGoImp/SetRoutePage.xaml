@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:DasGoImp"
+             x:Class="DasGoImp.SetRoutePage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="White">
+    <Grid RowDefinitions="Auto,Auto,1,Auto,Auto,*">
+        <!-- Header -->
+        <HorizontalStackLayout Grid.Row="0"
+                               Padding="20,24,20,14"
+                               Spacing="14"
+                               VerticalOptions="Center">
+            <Button Text="←"
+                    FontSize="28"
+                    TextColor="#111111"
+                    BackgroundColor="Transparent"
+                    Padding="0"
+                    WidthRequest="38"
+                    HeightRequest="38"
+                    Clicked="OnBackClicked"
+                    SemanticProperties.Hint="Go back" />
+            <Label Text="Set Route"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="#111111"
+                   VerticalOptions="Center" />
+        </HorizontalStackLayout>
+
+        <!-- Route Inputs -->
+        <Grid Grid.Row="1"
+              Padding="24,8,36,24"
+              ColumnDefinitions="36,*"
+              ColumnSpacing="12">
+            <!-- Left Icons (Crosshair, Dotted Line, Pin) -->
+            <VerticalStackLayout Grid.Column="0"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center"
+                                 Spacing="3"
+                                 Margin="0,6,0,6">
+                <!-- Blue Crosshair Icon -->
+                <Grid WidthRequest="26" HeightRequest="26" HorizontalOptions="Center">
+                    <Ellipse WidthRequest="18" HeightRequest="18" Stroke="#2A75D3" StrokeThickness="2.5" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Ellipse WidthRequest="7" HeightRequest="7" Fill="#2A75D3" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <BoxView WidthRequest="2.5" HeightRequest="24" Color="#2A75D3" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <BoxView WidthRequest="24" HeightRequest="2.5" Color="#2A75D3" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+
+                <!-- Dotted Connector -->
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Center" Margin="0,2">
+                    <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                    <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                    <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                    <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                    <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                </VerticalStackLayout>
+
+                <!-- Red Destination Pin -->
+                <Grid WidthRequest="26" HeightRequest="28" HorizontalOptions="Center">
+                    <Path Data="M12,2 C7.58,2 4,5.58 4,10 C4,15.5 12,24 12,24 C12,24 20,15.5 20,10 C20,5.58 16.42,2 12,2 Z"
+                          Fill="#EC4056"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center" />
+                    <Ellipse WidthRequest="7"
+                             HeightRequest="7"
+                             Fill="White"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Start"
+                             Margin="0,6,0,0" />
+                </Grid>
+            </VerticalStackLayout>
+
+            <!-- Right Input Boxes -->
+            <VerticalStackLayout Grid.Column="1" Spacing="20" VerticalOptions="Center">
+                <Border x:Name="StartInputBorder"
+                        Stroke="#222222"
+                        StrokeThickness="1"
+                        BackgroundColor="#EAEAEA"
+                        StrokeShape="RoundRectangle 10"
+                        HeightRequest="46"
+                        Padding="16,0,10,0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnStartInputTapped" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" VerticalOptions="Center">
+                        <Entry x:Name="StartEntry"
+                               Grid.Column="0"
+                               Placeholder="Current location"
+                               PlaceholderColor="#7A7A7A"
+                               TextColor="#111111"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               BackgroundColor="Transparent"
+                               VerticalOptions="Center"
+                               Focused="OnStartEntryFocused"
+                               TextChanged="OnSearchEntryTextChanged"
+                               Completed="OnEntryCompleted" />
+
+                        <Grid Grid.Column="1"
+                              WidthRequest="32"
+                              HeightRequest="32"
+                              VerticalOptions="Center"
+                              SemanticProperties.Description="Use current GPS location"
+                              SemanticProperties.Hint="Set starting point to your current GPS position">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnUseCurrentLocationTapped" />
+                            </Grid.GestureRecognizers>
+                            <Grid x:Name="StartLocateIcon" WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Ellipse WidthRequest="12" HeightRequest="12" Stroke="#2784DE" StrokeThickness="1.8" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Ellipse WidthRequest="4" HeightRequest="4" Fill="#2784DE" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <BoxView WidthRequest="1.8" HeightRequest="4" Color="#2784DE" HorizontalOptions="Center" VerticalOptions="Start" />
+                                <BoxView WidthRequest="1.8" HeightRequest="4" Color="#2784DE" HorizontalOptions="Center" VerticalOptions="End" />
+                                <BoxView WidthRequest="4" HeightRequest="1.8" Color="#2784DE" HorizontalOptions="Start" VerticalOptions="Center" />
+                                <BoxView WidthRequest="4" HeightRequest="1.8" Color="#2784DE" HorizontalOptions="End" VerticalOptions="Center" />
+                            </Grid>
+                            <ActivityIndicator x:Name="StartLocateSpinner"
+                                               Color="#2784DE"
+                                               WidthRequest="18"
+                                               HeightRequest="18"
+                                               IsVisible="False"
+                                               IsRunning="False"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="DestInputBorder"
+                        Stroke="#222222"
+                        StrokeThickness="0"
+                        BackgroundColor="#EAEAEA"
+                        StrokeShape="RoundRectangle 10"
+                        HeightRequest="46"
+                        Padding="16,0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDestInputTapped" />
+                    </Border.GestureRecognizers>
+                    <Entry x:Name="DestEntry"
+                           Placeholder="Where to?"
+                           PlaceholderColor="#7A7A7A"
+                           TextColor="#111111"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           BackgroundColor="Transparent"
+                           VerticalOptions="Center"
+                           Focused="OnDestEntryFocused"
+                           TextChanged="OnSearchEntryTextChanged"
+                           Completed="OnEntryCompleted" />
+                </Border>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Divider -->
+        <BoxView Grid.Row="2" HeightRequest="1" Color="#9E9E9E" />
+
+        <!-- Recent / Saved Filter Buttons -->
+        <HorizontalStackLayout Grid.Row="3"
+                               Padding="20,16,20,10"
+                               Spacing="16">
+            <Button x:Name="RecentTabButton"
+                    Text="Recent"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    TextColor="White"
+                    BackgroundColor="#F6A000"
+                    CornerRadius="17"
+                    HeightRequest="34"
+                    Padding="20,0"
+                    Clicked="OnRecentTabClicked" />
+            <Button x:Name="SavedTabButton"
+                    Text="Saved"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    TextColor="#111111"
+                    BackgroundColor="Transparent"
+                    CornerRadius="17"
+                    HeightRequest="34"
+                    Padding="20,0"
+                    Clicked="OnSavedTabClicked" />
+        </HorizontalStackLayout>
+
+        <!-- Use Current Location Action Row -->
+        <VerticalStackLayout Grid.Row="4" Spacing="0">
+            <Grid x:Name="UseCurrentLocationRow"
+                  Padding="18,12,20,12"
+                  ColumnDefinitions="34,*,Auto"
+                  ColumnSpacing="8"
+                  BackgroundColor="#F6FAFF">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnUseCurrentLocationTapped" />
+                </Grid.GestureRecognizers>
+
+                <Border Grid.Column="0"
+                        WidthRequest="24"
+                        HeightRequest="24"
+                        StrokeThickness="0"
+                        BackgroundColor="#2784DE"
+                        StrokeShape="RoundRectangle 12"
+                        VerticalOptions="Center"
+                        HorizontalOptions="Start">
+                    <Ellipse WidthRequest="8"
+                             HeightRequest="8"
+                             Fill="White"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="Use current location"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="#1B5EA8" />
+                    <Label Text="Set starting point using GPS"
+                           FontSize="12"
+                           TextColor="#5C7A99" />
+                </VerticalStackLayout>
+
+                <ActivityIndicator x:Name="RowLocateSpinner"
+                                   Grid.Column="2"
+                                   Color="#2784DE"
+                                   WidthRequest="20"
+                                   HeightRequest="20"
+                                   IsVisible="False"
+                                   IsRunning="False"
+                                   VerticalOptions="Center" />
+            </Grid>
+            <BoxView HeightRequest="1" Color="#D8E4F2" />
+        </VerticalStackLayout>
+
+        <!-- Places List -->
+        <CollectionView x:Name="PlacesCollectionView"
+                        Grid.Row="5"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:PlaceItem">
+                    <VerticalStackLayout Spacing="0">
+                        <Grid Padding="18,14,20,14"
+                              ColumnDefinitions="34,*"
+                              ColumnSpacing="8"
+                              BackgroundColor="White">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPlaceItemTapped" CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
+
+                            <!-- Orange Circle Pin Icon -->
+                            <Border Grid.Column="0"
+                                    WidthRequest="24"
+                                    HeightRequest="24"
+                                    StrokeThickness="0"
+                                    BackgroundColor="#F6A000"
+                                    StrokeShape="RoundRectangle 12"
+                                    VerticalOptions="Start"
+                                    HorizontalOptions="Start"
+                                    Margin="0,2,0,0">
+                                <Grid>
+                                    <Path Data="M7,2 C4.5,2 2.5,4 2.5,6.5 C2.5,9.8 7,14.5 7,14.5 C7,14.5 11.5,9.8 11.5,6.5 C11.5,4 9.5,2 7,2 Z"
+                                          Fill="White"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center"
+                                          TranslationX="5"
+                                          TranslationY="4" />
+                                    <Ellipse WidthRequest="4"
+                                             HeightRequest="4"
+                                             Fill="#F6A000"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Start"
+                                             Margin="0,8,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Place Name & Address -->
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="{Binding Name}"
+                                       FontSize="15"
+                                       FontAttributes="Bold"
+                                       TextColor="#111111" />
+                                <Label Text="{Binding Address}"
+                                       FontSize="12"
+                                       TextColor="#757575"
+                                       LineBreakMode="WordWrap" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#9E9E9E" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

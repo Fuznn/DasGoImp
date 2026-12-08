@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <style>
+    html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #e8f1f2; }
+    body { font-family: Arial, sans-serif; }
+    .maplibregl-ctrl-attrib, .leaflet-control-attribution { font-size: 10px; }
+    #map-error { display: none; position: absolute; z-index: 999; left: 24px; right: 24px; top: 44%; transform: translateY(-50%); padding: 16px 20px; border-radius: 14px; background: white; color: #444; text-align: center; box-shadow: 0 4px 16px #0003; }
+    #map-error-detail { font-size: 11px; color: #777; margin-top: 6px; }
+    #map-retry { margin-top: 12px; padding: 8px 18px; border: 0; border-radius: 18px; background: #F6A000; color: #fff; font-weight: bold; font-size: 13px; cursor: pointer; }
+    .location-dot { width: 18px; height: 18px; border: 3px solid white; border-radius: 50%; background: #1b8a5a; box-shadow: 0 1px 5px #0008; box-sizing: border-box; }
+    .user-gps-dot { width: 18px; height: 18px; border: 3px solid white; border-radius: 50%; background: #2784de; box-shadow: 0 0 0 6px rgba(39, 132, 222, 0.25), 0 1px 5px #0006; box-sizing: border-box; }
+    .stop-dot-major { width: 13px; height: 13px; border: 2.5px solid #111; border-radius: 50%; background: white; box-shadow: 0 1px 4px #0005; cursor: pointer; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <div id="map" aria-label="Interactive map"></div>
+  <div id="map-error" role="status">
+    <div>The map could not load. Check your internet connection and tap Retry.</div>
+    <div id="map-error-detail"></div>
+    <button id="map-retry" type="button" onclick="window.retryMapLoad()">Retry</button>
+  </div>
+  <script>
+    window.pendingMapCommands = [];
+    let activeEngine = null;
+    const dispatch = (action, ...args) => {
+      if (activeEngine && activeEngine[action]) activeEngine[action](...args);
+      else window.pendingMapCommands.push([action, ...args]);
+    };
+    window.setMapCenter = (...args) => dispatch('center', ...args);
+    window.setUserLocation = (...args) => dispatch('location', ...args);
+    window.setRouteLocations = (...args) => dispatch('route', ...args);
+    window.renderTransitRoute = (...args) => dispatch('transit', ...args);
+    window.setRouteBottomPadding = (...args) => dispatch('setBottomPadding', ...args);
+    window.refitTransitRoute = (...args) => dispatch('refitRoute', ...args);
+
+    window.__dasgoLoadCss = (urls) => {
+      for (const href of urls) {
+        if (document.querySelector(`link[href="${href}"]`)) continue;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+      }
+    };
+
+    window.__dasgoLoadScriptChain = (urls, isLoaded, onOk, onErr) => {
+      if (isLoaded()) { onOk(); return; }
+      let idx = 0;
+      const next = () => {
+        if (idx >= urls.length) { onErr('Could not reach map script CDN.'); return; }
+        const s = document.createElement('script');
+        s.src = urls[idx++];
+        s.async = true;
+        s.onload = () => isLoaded() ? onOk() : next();
+        s.onerror = () => next();
+        document.head.appendChild(s);
+      };
+      next();
+    };
+
+    function supportsWebGL2() {
+      try {
+        const c = document.createElement('canvas');
+        return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+      } catch { return false; }
+    }
+
+    function activateEngine(api) {
+      activeEngine = api;
+      window.mapLoaded = true;
+      document.getElementById('map-error').style.display = 'none';
+      for (const [action, ...args] of window.pendingMapCommands.splice(0)) {
+        if (api[action]) api[action](...args);
+      }
+    }
+
+    function showMapError(reason) {
+      window.mapLoaded = false;
+      document.getElementById('map-error-detail').textContent = reason || '';
+      document.getElementById('map-error').style.display = 'block';
+    }
+
+    function startLeafletFallback(priorReason) {
+      window.initLeafletEngine(activateEngine, (leafletErr) => {
+        showMapError(leafletErr || priorReason || 'No internet connection.');
+      });
+    }
+
+    window.retryMapLoad = () => {
+      activeEngine = null;
+      document.getElementById('map-error').style.display = 'none';
+      document.getElementById('map').innerHTML = '';
+      if (supportsWebGL2()) window.initMapLibreEngine(activateEngine, startLeafletFallback);
+      else startLeafletFallback('WebGL2 unavailable on device.');
+    };
+  </script>
+  <script>/*__MAPLIBRE_ENGINE__*/</script>
+  <script>/*__LEAFLET_ENGINE__*/</script>
+  <script>window.retryMapLoad();</script>
+</body>
+</html>

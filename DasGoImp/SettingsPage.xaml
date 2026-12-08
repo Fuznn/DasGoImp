@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DasGoImp.SettingsPage"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#FAFAFA">
+    <Grid RowDefinitions="68,*" BackgroundColor="#FAFAFA">
+        <Grid Grid.Row="0" BackgroundColor="#F6A000" ColumnDefinitions="64,*,64">
+            <Button Grid.Column="0"
+                    Text="←"
+                    FontSize="24"
+                    TextColor="White"
+                    BackgroundColor="Transparent"
+                    Padding="0"
+                    Clicked="OnBackClicked"
+                    SemanticProperties.Hint="Go back to profile" />
+            <Label Grid.Column="1"
+                   Text="SETTINGS"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="18,20,18,28" Spacing="16">
+                <!-- Commuter Preferences Card -->
+                <Border BackgroundColor="White"
+                        Stroke="#E6E6E6"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="20">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="Commuter Preferences"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#111111" />
+
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Default Passenger Fare Type"
+                                   FontSize="14.5"
+                                   FontAttributes="Bold"
+                                   TextColor="#222222" />
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                                <Button x:Name="RegularTypeButton"
+                                        Grid.Column="0"
+                                        Text="Regular"
+                                        FontSize="12.5"
+                                        FontAttributes="Bold"
+                                        CornerRadius="10"
+                                        HeightRequest="38"
+                                        Padding="0"
+                                        Clicked="OnPassengerTypeClicked" />
+                                <Button x:Name="StudentTypeButton"
+                                        Grid.Column="1"
+                                        Text="Student"
+                                        FontSize="12.5"
+                                        FontAttributes="Bold"
+                                        CornerRadius="10"
+                                        HeightRequest="38"
+                                        Padding="0"
+                                        Clicked="OnPassengerTypeClicked" />
+                                <Button x:Name="PwdTypeButton"
+                                        Grid.Column="2"
+                                        Text="PWD"
+                                        FontSize="12.5"
+                                        FontAttributes="Bold"
+                                        CornerRadius="10"
+                                        HeightRequest="38"
+                                        Padding="0"
+                                        Clicked="OnPassengerTypeClicked" />
+                                <Button x:Name="SeniorTypeButton"
+                                        Grid.Column="3"
+                                        Text="Senior"
+                                        FontSize="12.5"
+                                        FontAttributes="Bold"
+                                        CornerRadius="10"
+                                        HeightRequest="38"
+                                        Padding="0"
+                                        Clicked="OnPassengerTypeClicked" />
+                            </Grid>
+                            <Label x:Name="PassengerTypeHintLabel"
+                                   Text="Regular LTFRB jeepney fare will be used by default."
+                                   FontSize="12.5"
+                                   TextColor="#666666" />
+                        </VerticalStackLayout>
+
+                        <BoxView HeightRequest="1" Color="#EFEFEF" />
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Road-Snapped Route Lines"
+                                       FontSize="14.5"
+                                       FontAttributes="Bold"
+                                       TextColor="#222222" />
+                                <Label Text="Align jeepney &amp; walk paths to Dasmariñas streets."
+                                       FontSize="12.5"
+                                       TextColor="#666666" />
+                            </VerticalStackLayout>
+                            <Switch x:Name="SnapRoadsSwitch"
+                                    Grid.Column="1"
+                                    OnColor="#F6A000"
+                                    VerticalOptions="Center"
+                                    Toggled="OnSnapRoadsToggled" />
+                        </Grid>
+
+                        <BoxView HeightRequest="1" Color="#EFEFEF" />
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Auto-Locate on Map"
+                                       FontSize="14.5"
+                                       FontAttributes="Bold"
+                                       TextColor="#222222" />
+                                <Label Text="Center Home map on your GPS location at startup."
+                                       FontSize="12.5"
+                                       TextColor="#666666" />
+                            </VerticalStackLayout>
+                            <Switch x:Name="AutoLocateSwitch"
+                                    Grid.Column="1"
+                                    OnColor="#F6A000"
+                                    VerticalOptions="Center"
+                                    Toggled="OnAutoLocateToggled" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Data & Storage Card -->
+                <Border BackgroundColor="White"
+                        Stroke="#E6E6E6"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="20">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Data &amp; Storage"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#111111" />
+
+                        <Button x:Name="ClearCacheButton"
+                                Text="Clear Route Geometry Cache"
+                                BackgroundColor="#F5F5F5"
+                                TextColor="#222222"
+                                FontSize="14.5"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="46"
+                                Clicked="OnClearCacheClicked" />
+                        <Label x:Name="CacheStatusLabel"
+                               Text="0 cached street segments in memory."
+                               FontSize="12.5"
+                               TextColor="#666666"
+                               Margin="4,-6,0,2" />
+
+                        <Button x:Name="ClearSavedRoutesButton"
+                                Text="Clear All Saved Routes"
+                                BackgroundColor="White"
+                                TextColor="#D93025"
+                                BorderColor="#D93025"
+                                BorderWidth="1.5"
+                                FontSize="14.5"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="46"
+                                Clicked="OnClearSavedRoutesClicked" />
+
+                        <Button Text="Reset Settings to Default"
+                                BackgroundColor="Transparent"
+                                TextColor="#666666"
+                                FontSize="13.5"
+                                Clicked="OnResetDefaultsClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- About Card -->
+                <Border BackgroundColor="White"
+                        Stroke="#E6E6E6"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="20">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="About DasGoImp"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#111111"
+                               Margin="0,0,0,4" />
+                        <Label Text="Version 1.0 · Dasmariñas Commuter Guide"
+                               FontSize="13.5"
+                               TextColor="#444444" />
+                        <Label Text="Transit Network: 96 stops · 25 bidirectional route pairs"
+                               FontSize="13"
+                               TextColor="#666666" />
+                        <Label Text="Fare Matrix: LTFRB 2026 Jeepney Tariff (20% Student/PWD/Senior)"
+                               FontSize="13"
+                               TextColor="#666666" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
+

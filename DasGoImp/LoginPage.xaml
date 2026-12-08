@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.LoginPage"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F6A000">
+    <Grid RowDefinitions="0.34*,0.66*"
+          BackgroundColor="#F6A000">
+        <!-- Orange Hero Header -->
+        <Grid Grid.Row="0"
+              Padding="20,18,24,20">
+            <Button Text="←"
+                    HorizontalOptions="Start"
+                    VerticalOptions="Start"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="24"
+                    Padding="0"
+                    Clicked="OnBackClicked"
+                    SemanticProperties.Hint="Go back to landing page" />
+
+            <Label Text="Hop on your&#10;journey!"
+                   FontSize="36"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   LineHeight="1.15"
+                   VerticalOptions="Center"
+                   Margin="10,24,0,0" />
+        </Grid>
+
+        <!-- White Rounded Form Sheet -->
+        <Border Grid.Row="1"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 36,36,0,0">
+            <ScrollView>
+                <VerticalStackLayout Padding="28,32,28,28"
+                                     Spacing="14"
+                                     MaximumWidthRequest="440"
+                                     HorizontalOptions="Fill">
+                    <Label Text="Log In"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="#111111"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,0,0,10" />
+
+                    <components:AuthInputField x:Name="EmailField"
+                                               LabelText="Email:"
+                                               Placeholder="example@gmail.com"
+                                               IconSource="auth_mail.svg"
+                                               InputKeyboard="Email"
+                                               ReturnType="Next"
+                                               Completed="OnEmailCompleted" />
+
+                    <components:AuthInputField x:Name="PasswordField"
+                                               LabelText="Password:"
+                                               Placeholder="Password"
+                                               IconSource="auth_lock.svg"
+                                               IsPasswordField="True"
+                                               ReturnType="Done"
+                                               Completed="OnPasswordCompleted" />
+
+                    <Label Text="Forgot Password?"
+                           FontSize="12"
+                           TextColor="#222222"
+                           HorizontalOptions="Start"
+                           Margin="4,-4,0,4">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnForgotPasswordTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                    <Label x:Name="ErrorLabel"
+                           FontSize="13"
+                           TextColor="#D93025"
+                           IsVisible="False"
+                           Margin="4,0" />
+
+                    <Button x:Name="LoginButton"
+                            Text="LOG IN"
+                            BackgroundColor="#F6A000"
+                            TextColor="White"
+                            FontSize="18"
+                            FontAttributes="Bold"
+                            CornerRadius="14"
+                            HeightRequest="54"
+                            Margin="0,10,0,0"
+                            Clicked="OnLoginClicked" />
+
+                    <HorizontalStackLayout HorizontalOptions="Center"
+                                           Spacing="4"
+                                           Margin="0,4,0,0">
+                        <Label Text="Don't have an account?"
+                               FontSize="13"
+                               TextColor="#666666"
+                               VerticalOptions="Center" />
+                        <Label Text="Sign Up"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#F6A000"
+                               VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSignUpLinkTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+    </Grid>
+</ContentPage>
+

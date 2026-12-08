@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DasGoImp.Views.Components.RouteOverviewPanel">
+    <Grid RowDefinitions="*,Auto" Padding="24,4,24,18" RowSpacing="12">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="12" Padding="0,2,0,4">
+                <!-- Starting Point & Destination Card -->
+                <Border StrokeThickness="0"
+                        BackgroundColor="White"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="18,16,20,16">
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.10" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRouteCardTapped" />
+                    </Border.GestureRecognizers>
+
+                    <Grid ColumnDefinitions="34,*" ColumnSpacing="12">
+                        <!-- Left Icons -->
+                        <VerticalStackLayout Grid.Column="0"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center"
+                                             Spacing="4"
+                                             Margin="0,12,0,8">
+                            <!-- Blue Crosshair -->
+                            <Grid WidthRequest="26" HeightRequest="26" HorizontalOptions="Center">
+                                <Ellipse WidthRequest="18" HeightRequest="18" Stroke="#2A75D3" StrokeThickness="2.5" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Ellipse WidthRequest="7" HeightRequest="7" Fill="#2A75D3" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <BoxView WidthRequest="2.5" HeightRequest="24" Color="#2A75D3" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <BoxView WidthRequest="24" HeightRequest="2.5" Color="#2A75D3" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Grid>
+
+                            <!-- Dotted Vertical Line -->
+                            <VerticalStackLayout Spacing="5" HorizontalOptions="Center" Margin="0,4">
+                                <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                                <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                                <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                                <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                                <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                                <Ellipse WidthRequest="4" HeightRequest="4" Fill="#CCCCCC" />
+                            </VerticalStackLayout>
+
+                            <!-- Red Pin -->
+                            <Grid WidthRequest="26" HeightRequest="28" HorizontalOptions="Center">
+                                <Path Data="M12,2 C7.58,2 4,5.58 4,10 C4,15.5 12,24 12,24 C12,24 20,15.5 20,10 C20,5.58 16.42,2 12,2 Z"
+                                      Fill="#EC4056"
+                                      HorizontalOptions="Center"
+                                      VerticalOptions="Center" />
+                                <Ellipse WidthRequest="7"
+                                         HeightRequest="7"
+                                         Fill="White"
+                                         HorizontalOptions="Center"
+                                         VerticalOptions="Start"
+                                         Margin="0,6,0,0" />
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <!-- Right Details -->
+                        <VerticalStackLayout Grid.Column="1" Spacing="3">
+                            <Label Text="STARTING POINT"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#8A8A8A" />
+                            <Label x:Name="StartPlaceNameLabel"
+                                   Text="STI Dasmarinas"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="#111111" />
+                            <Label x:Name="StartPlaceAddressLabel"
+                                   Text="Governor D. Mangubat Blvd, Zone IV, Dasmarinas, Zone IV (Pob..), Cavite"
+                                   FontSize="11"
+                                   TextColor="#666666"
+                                   LineBreakMode="WordWrap" />
+
+                            <BoxView HeightRequest="1"
+                                     Color="#DCDCDC"
+                                     Margin="0,10,0,8" />
+
+                            <Label Text="DESTINATION"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#8A8A8A" />
+                            <Label x:Name="DestPlaceNameLabel"
+                                   Text="SM City Dasmarinas"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="#111111" />
+                            <Label x:Name="DestPlaceAddressLabel"
+                                   Text="1.2km - Governor Drive, Dasmarinas City, Sampaloc I, Cavite, 4115. CALABARZON (Region IV - A)"
+                                   FontSize="11"
+                                   TextColor="#666666"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Save Route Pill Button -->
+                <Button x:Name="SaveRouteButton"
+                        Text="SAVE ROUTE"
+                        FontSize="10"
+                        FontAttributes="Bold"
+                        TextColor="White"
+                        BackgroundColor="#F6A000"
+                        CornerRadius="12"
+                        HeightRequest="28"
+                        WidthRequest="96"
+                        Padding="0"
+                        HorizontalOptions="Start"
+                        Clicked="OnSaveRouteClicked" />
+
+                <!-- Descriptive Info Text -->
+                <Label Text="Find possible jeepney routes near your starting point and see which options can take you to your destination."
+                       FontSize="13.5"
+                       TextColor="#6F6F6F"
+                       Margin="6,2,6,4" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Find My Ride Button Pinned at Sheet Bottom -->
+        <Border Grid.Row="1"
+                StrokeThickness="0"
+                BackgroundColor="#F6A000"
+                StrokeShape="RoundRectangle 26"
+                HeightRequest="52"
+                Margin="8,0,8,0">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnFindMyRideTapped" />
+            </Border.GestureRecognizers>
+            <HorizontalStackLayout HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   Spacing="12">
+                <Path Data="M4,16 C4,16.88 4.39,17.67 5,18.22 L5,20 C5,20.55 5.45,21 6,21 L7,21 C7.55,21 8,20.55 8,20 L8,19 L16,19 L16,20 C16,20.55 16.45,21 17,21 L18,21 C18.55,21 19,20.55 19,20 L19,18.22 C19.61,17.67 20,16.88 20,16 L20,6 C20,2.5 16.42,2 12,2 C7.58,2 4,2.5 4,6 L4,16 Z M7.5,17 C6.67,17 6,16.33 6,15.5 C6,14.67 6.67,14 7.5,14 C8.33,14 9,14.67 9,15.5 C9,16.33 8.33,17 7.5,17 Z M16.5,17 C15.67,17 15,16.33 15,15.5 C15,14.67 15.67,14 16.5,14 C17.33,14 18,14.67 18,15.5 C18,16.33 17.33,17 16.5,17 Z M18,11 L6,11 L6,6 L18,6 L18,11 Z"
+                      Fill="White"
+                      VerticalOptions="Center" />
+                <Label Text="FIND MY RIDE"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>
+

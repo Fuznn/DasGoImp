@@ -1,0 +1,113 @@
+using DasGoImp.Data;
+using DasGoImp.Services;
+
+namespace DasGoImp;
+
+public partial class QaPage : ContentPage
+{
+    private readonly HashSet<string> _likingPostIds = new(StringComparer.Ordinal);
+    private List<QaPost> _posts = [];
+    private bool _isNavigating;
+
+    public QaPage()
+    {
+        InitializeComponent();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await LoadPostsAsync();
+    }
+
+    private async Task LoadPostsAsync()
+    {
+        try
+        {
+            var posts = await AppDataServices.Qa.GetPostsAsync(AuthService.CurrentUser?.Id);
+            _posts = [.. posts];
+            RefreshFilteredPosts();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Unable to load posts", ex.Message, "OK");
+        }
+    }
+
+    private void OnPostSearchTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        RefreshFilteredPosts(e.NewTextValue);
+    }
+
+    private async void OnAddPostClicked(object? sender, EventArgs e)
+    {
+        var addPostPage = new AddPostPage();
+        addPostPage.PostSubmitted += post =>
+        {
+            _posts.Insert(0, post);
+            RefreshFilteredPosts();
+        };
+
+        await Navigation.PushModalAsync(addPostPage);
+    }
+
+    private void RefreshFilteredPosts(string? overrideQuery = null)
+    {
+        var query = (overrideQuery ?? PostSearchBar.Text)?.Trim() ?? string.Empty;
+        PostList.ItemsSource = string.IsNullOrEmpty(query)
+            ? _posts.ToList()
+            : _posts.Where(post => post.SearchText.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    private async void OnLikeClicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: QaPost post })
+            return;
+
+        if (!_likingPostIds.Add(post.Id))
+            return;
+
+        try
+        {
+            var userId = AuthService.CurrentUser?.Id ?? "guest";
+            var (isLiked, likesCount) = await AppDataServices.Qa.ToggleLikeAsync(post.Id, userId);
+            post.UpdateLikeState(isLiked, likesCount);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Unable to update like", ex.Message, "OK");
+        }
+        finally
+        {
+            _likingPostIds.Remove(post.Id);
+        }
+    }
+
+    private async void OnPostTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Parameter is QaPost post)
+            await OpenThreadAsync(post, focusCommentInput: false);
+    }
+
+    private async void OnCommentButtonClicked(object? sender, EventArgs e)
+    {
+        if (sender is Button { CommandParameter: QaPost post })
+            await OpenThreadAsync(post, focusCommentInput: true);
+    }
+
+    private async Task OpenThreadAsync(QaPost post, bool focusCommentInput)
+    {
+        if (_isNavigating)
+            return;
+
+        _isNavigating = true;
+        try
+        {
+            await Navigation.PushAsync(new QaPostThreadPage(post, focusCommentInput));
+        }
+        finally
+        {
+            _isNavigating = false;
+        }
+    }
+}

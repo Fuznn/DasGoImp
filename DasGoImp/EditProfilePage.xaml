@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DasGoImp.EditProfilePage"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#FAFAFA">
+    <Grid RowDefinitions="68,*" BackgroundColor="#FAFAFA">
+        <Grid Grid.Row="0" BackgroundColor="#F6A000" ColumnDefinitions="64,*,64">
+            <Button Grid.Column="0"
+                    Text="←"
+                    FontSize="24"
+                    TextColor="White"
+                    BackgroundColor="Transparent"
+                    Padding="0"
+                    Clicked="OnBackClicked"
+                    SemanticProperties.Hint="Go back to profile" />
+            <Label Grid.Column="1"
+                   Text="EDIT PROFILE"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="18,20,18,28" Spacing="16">
+                <!-- Live Profile Preview Card -->
+                <Border BackgroundColor="White"
+                        Stroke="#E6E6E6"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="20">
+                    <HorizontalStackLayout Spacing="16" VerticalOptions="Center">
+                        <Border WidthRequest="64"
+                                HeightRequest="64"
+                                StrokeThickness="0"
+                                BackgroundColor="#FFF3DC"
+                                StrokeShape="RoundRectangle 32">
+                            <Label x:Name="AvatarInitialsLabel"
+                                   Text="U"
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   TextColor="#F6A000"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                            <Label x:Name="PreviewHandleLabel"
+                                   Text="u/Commuter"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="#111111" />
+                            <Label x:Name="PreviewEmailLabel"
+                                   Text="example@gmail.com"
+                                   FontSize="13.5"
+                                   TextColor="#777777" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Account Information Card -->
+                <Border BackgroundColor="White"
+                        Stroke="#E6E6E6"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="20">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Account Information"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#111111" />
+
+                        <Label Text="Full Name"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#444444" />
+                        <Border BackgroundColor="#F5F5F5"
+                                Stroke="#DDDDDD"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="12,4">
+                            <Entry x:Name="FullNameEntry"
+                                   Placeholder="Enter your full name"
+                                   TextColor="#111111"
+                                   PlaceholderColor="#888888"
+                                   FontSize="15"
+                                   BackgroundColor="Transparent"
+                                   MaxLength="80"
+                                   TextChanged="OnFullNameTextChanged" />
+                        </Border>
+
+                        <Label Text="Email Address"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#444444"
+                               Margin="0,4,0,0" />
+                        <Border BackgroundColor="#F7F7F7"
+                                Stroke="#EAEAEA"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="14,12">
+                            <Label x:Name="EmailValueLabel"
+                                   Text="example@gmail.com"
+                                   FontSize="14.5"
+                                   TextColor="#666666" />
+                        </Border>
+
+                        <Label x:Name="ProfileErrorLabel"
+                               FontSize="13"
+                               TextColor="#D93025"
+                               IsVisible="False" />
+
+                        <Button x:Name="SaveProfileButton"
+                                Text="SAVE CHANGES"
+                                BackgroundColor="#F6A000"
+                                TextColor="White"
+                                FontSize="15"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="48"
+                                Margin="0,4,0,0"
+                                Clicked="OnSaveProfileClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Security Card -->
+                <Border BackgroundColor="White"
+                        Stroke="#E6E6E6"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="20">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Change Password"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#111111" />
+
+                        <Border BackgroundColor="#F5F5F5"
+                                Stroke="#DDDDDD"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="12,4">
+                            <Entry x:Name="CurrentPasswordEntry"
+                                   Placeholder="Current password"
+                                   IsPassword="True"
+                                   TextColor="#111111"
+                                   PlaceholderColor="#888888"
+                                   FontSize="15"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+
+                        <Border BackgroundColor="#F5F5F5"
+                                Stroke="#DDDDDD"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="12,4">
+                            <Entry x:Name="NewPasswordEntry"
+                                   Placeholder="New password (min. 6 characters)"
+                                   IsPassword="True"
+                                   TextColor="#111111"
+                                   PlaceholderColor="#888888"
+                                   FontSize="15"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+
+                        <Border BackgroundColor="#F5F5F5"
+                                Stroke="#DDDDDD"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="12,4">
+                            <Entry x:Name="ConfirmPasswordEntry"
+                                   Placeholder="Confirm new password"
+                                   IsPassword="True"
+                                   TextColor="#111111"
+                                   PlaceholderColor="#888888"
+                                   FontSize="15"
+                                   BackgroundColor="Transparent" />
+                        </Border>
+
+                        <Label x:Name="PasswordErrorLabel"
+                               FontSize="13"
+                               TextColor="#D93025"
+                               IsVisible="False" />
+
+                        <Button x:Name="UpdatePasswordButton"
+                                Text="UPDATE PASSWORD"
+                                BackgroundColor="White"
+                                TextColor="#F6A000"
+                                BorderColor="#F6A000"
+                                BorderWidth="1.5"
+                                FontSize="15"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="48"
+                                Margin="0,4,0,0"
+                                Clicked="OnUpdatePasswordClicked" />
+
+                        <Button Text="Send Password Reset Email instead"
+                                BackgroundColor="Transparent"
+                                TextColor="#666666"
+                                FontSize="13.5"
+                                Clicked="OnSendResetEmailClicked" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
+

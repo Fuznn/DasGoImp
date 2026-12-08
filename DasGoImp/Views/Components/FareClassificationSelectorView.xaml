@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DasGoImp.Views.Components.FareClassificationSelectorView">
+    <Grid ColumnDefinitions="*,*"
+          RowDefinitions="Auto,Auto"
+          ColumnSpacing="22"
+          RowSpacing="20"
+          Padding="32,4,32,4">
+        <Border x:Name="RegularCardBorder"
+                Grid.Row="0"
+                Grid.Column="0"
+                StrokeThickness="0"
+                BackgroundColor="#F6A000"
+                StrokeShape="RoundRectangle 10"
+                HeightRequest="46"
+                Padding="8,6">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnRegularTapped" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                <Label Text="REGULAR" FontSize="11" FontAttributes="Bold" TextColor="#111111" HorizontalTextAlignment="Center" />
+                <Label Text="Standard rate" FontSize="10.5" TextColor="#222222" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border x:Name="StudentCardBorder"
+                Grid.Row="0"
+                Grid.Column="1"
+                StrokeThickness="0"
+                BackgroundColor="#DFE3E8"
+                StrokeShape="RoundRectangle 10"
+                HeightRequest="46"
+                Padding="8,6">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnStudentTapped" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                <Label Text="STUDENT" FontSize="11" FontAttributes="Bold" TextColor="#111111" HorizontalTextAlignment="Center" />
+                <Label Text="20% Discount" FontSize="10.5" TextColor="#222222" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border x:Name="PwdCardBorder"
+                Grid.Row="1"
+                Grid.Column="0"
+                StrokeThickness="0"
+                BackgroundColor="#DFE3E8"
+                StrokeShape="RoundRectangle 10"
+                HeightRequest="46"
+                Padding="8,6">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnPwdTapped" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                <Label Text="PWD" FontSize="11" FontAttributes="Bold" TextColor="#111111" HorizontalTextAlignment="Center" />
+                <Label Text="20% Discount" FontSize="10.5" TextColor="#222222" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border x:Name="SeniorCardBorder"
+                Grid.Row="1"
+                Grid.Column="1"
+                StrokeThickness="0"
+                BackgroundColor="#DFE3E8"
+                StrokeShape="RoundRectangle 10"
+                HeightRequest="46"
+                Padding="8,6">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnSeniorTapped" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                <Label Text="SENIOR CITIZEN" FontSize="11" FontAttributes="Bold" TextColor="#111111" HorizontalTextAlignment="Center" />
+                <Label Text="20% Discount" FontSize="10.5" TextColor="#222222" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>
+

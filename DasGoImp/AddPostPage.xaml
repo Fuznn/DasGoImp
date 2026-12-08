@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DasGoImp.AddPostPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FAFAFA">
+    <Grid RowDefinitions="64,*,Auto" BackgroundColor="#FAFAFA">
+        <Grid Grid.Row="0" BackgroundColor="#F6A000" ColumnDefinitions="70,*,70">
+            <Button Grid.Column="0"
+                    Text="×"
+                    FontSize="30"
+                    TextColor="White"
+                    BackgroundColor="Transparent"
+                    Padding="0"
+                    Clicked="OnCancelClicked"
+                    SemanticProperties.Hint="Cancel new post" />
+            <Label Grid.Column="1"
+                   Text="NEW POST"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="24,30" Spacing="16">
+                <Label Text="Ask the community"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       TextColor="#292929" />
+                <Label x:Name="PostingAsLabel"
+                       Text="Posting as u/Guest"
+                       FontSize="15"
+                       TextColor="#666666" />
+
+                <Border Stroke="#D5D5D5"
+                        StrokeThickness="1"
+                        BackgroundColor="White"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="12,4">
+                    <Entry x:Name="TitleEntry"
+                           Placeholder="Post title"
+                           MaxLength="120"
+                           FontSize="18"
+                           TextColor="#111111"
+                           PlaceholderColor="#888888"
+                           BackgroundColor="Transparent" />
+                </Border>
+
+                <Border Stroke="#D5D5D5"
+                        StrokeThickness="1"
+                        BackgroundColor="White"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="12,4">
+                    <Editor x:Name="BodyEditor"
+                            Placeholder="Add details (optional)"
+                            MaxLength="1000"
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="150"
+                            FontSize="16"
+                            TextColor="#111111"
+                            PlaceholderColor="#888888"
+                            BackgroundColor="Transparent" />
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="2"
+                Text="Post"
+                TextColor="White"
+                FontSize="17"
+                FontAttributes="Bold"
+                BackgroundColor="#F6A000"
+                CornerRadius="12"
+                Margin="24,12,24,20"
+                HeightRequest="52"
+                Clicked="OnPostClicked" />
+    </Grid>
+</ContentPage>

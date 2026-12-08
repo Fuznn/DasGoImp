@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.HomePage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#E8F1F2">
+    <Grid>
+        <WebView x:Name="MapWebView"
+                 Source="about:blank"
+                 HorizontalOptions="Fill"
+                 VerticalOptions="Fill"
+                 SemanticProperties.Description="Interactive map of Dasmariñas, Cavite" />
+
+        <Border StrokeThickness="0"
+                BackgroundColor="White"
+                StrokeShape="RoundRectangle 28"
+                HeightRequest="54"
+                Margin="20,18,20,0"
+                VerticalOptions="Start"
+                Padding="15,0">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnSearchBarTapped" />
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="*,42" VerticalOptions="Center">
+                <SearchBar x:Name="PlaceSearchBar"
+                           Grid.Column="0"
+                           Placeholder="Search place"
+                           BackgroundColor="Transparent"
+                           CancelButtonColor="#888888"
+                           FontSize="16"
+                           Focused="OnSearchBarFocused"
+                           SearchButtonPressed="OnSearchButtonPressed" />
+                <ImageButton Grid.Column="1"
+                             Source="search.svg"
+                             BackgroundColor="Transparent"
+                             HeightRequest="32"
+                             WidthRequest="32"
+                             Clicked="OnSearchButtonClicked"
+                             SemanticProperties.Hint="Search places" />
+            </Grid>
+        </Border>
+
+        <components:CurrentLocationButton x:Name="LocateButton"
+                                          HorizontalOptions="End"
+                                          VerticalOptions="End"
+                                          Margin="0,0,16,18"
+                                          Clicked="OnLocateClicked" />
+    </Grid>
+</ContentPage>

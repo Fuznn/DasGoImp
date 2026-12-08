@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.SignUpPage"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F6A000">
+    <Grid RowDefinitions="0.22*,0.78*"
+          BackgroundColor="#F6A000">
+        <!-- Orange Header -->
+        <Grid Grid.Row="0"
+              Padding="20,18,24,12">
+            <Button Text="←"
+                    HorizontalOptions="Start"
+                    VerticalOptions="Start"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="24"
+                    Padding="0"
+                    Clicked="OnBackClicked"
+                    SemanticProperties.Hint="Go back to landing page" />
+        </Grid>
+
+        <!-- White Rounded Form Sheet -->
+        <Border Grid.Row="1"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 36,36,0,0">
+            <ScrollView>
+                <VerticalStackLayout Padding="28,28,28,28"
+                                     Spacing="12"
+                                     MaximumWidthRequest="440"
+                                     HorizontalOptions="Fill">
+                    <Label Text="Sign Up"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="#111111"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,0,0,6" />
+
+                    <components:AuthInputField x:Name="FullNameField"
+                                               LabelText="Full Name:"
+                                               Placeholder="Enter Full Name"
+                                               IconSource="auth_user.svg"
+                                               ReturnType="Next"
+                                               Completed="OnFullNameCompleted" />
+
+                    <components:AuthInputField x:Name="EmailField"
+                                               LabelText="Email:"
+                                               Placeholder="example@gmail.com"
+                                               IconSource="auth_mail.svg"
+                                               InputKeyboard="Email"
+                                               ReturnType="Next"
+                                               Completed="OnEmailCompleted" />
+
+                    <components:AuthInputField x:Name="PasswordField"
+                                               LabelText="Password:"
+                                               Placeholder="Password"
+                                               IconSource="auth_lock.svg"
+                                               IsPasswordField="True"
+                                               ReturnType="Next"
+                                               Completed="OnPasswordCompleted" />
+
+                    <components:AuthInputField x:Name="ConfirmPasswordField"
+                                               LabelText="Confirm Password:"
+                                               Placeholder="Password"
+                                               IconSource="auth_lock.svg"
+                                               IsPasswordField="True"
+                                               ReturnType="Done"
+                                               Completed="OnConfirmPasswordCompleted" />
+
+                    <Label Text="Already have an account?"
+                           FontSize="12"
+                           TextColor="#222222"
+                           HorizontalOptions="Start"
+                           Margin="4,-2,0,4">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAlreadyHaveAccountTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                    <Label x:Name="ErrorLabel"
+                           FontSize="13"
+                           TextColor="#D93025"
+                           IsVisible="False"
+                           Margin="4,0" />
+
+                    <Button x:Name="SignUpButton"
+                            Text="SIGN UP"
+                            BackgroundColor="#F6A000"
+                            TextColor="White"
+                            FontSize="18"
+                            FontAttributes="Bold"
+                            CornerRadius="14"
+                            HeightRequest="54"
+                            Margin="0,8,0,0"
+                            Clicked="OnSignUpClicked" />
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+    </Grid>
+</ContentPage>
+

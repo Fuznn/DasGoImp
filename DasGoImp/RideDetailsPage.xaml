@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.RideDetailsPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#E8F1F2">
+    <Grid IsClippedToBounds="True">
+        <!-- Full-Bleed Map Behind Draggable Sheet -->
+        <WebView x:Name="MapWebView"
+                 Source="about:blank"
+                 HorizontalOptions="Fill"
+                 VerticalOptions="Fill"
+                 Navigated="OnMapNavigated"
+                 SemanticProperties.Description="Map showing selected transit route" />
+
+        <!-- Floating Map Controls (Track Above Sheet Edge) -->
+        <VerticalStackLayout x:Name="MapControlsOverlay"
+                             HorizontalOptions="End"
+                             VerticalOptions="End"
+                             Margin="0,0,16,0"
+                             Spacing="10">
+            <Border WidthRequest="44"
+                    HeightRequest="44"
+                    StrokeThickness="0"
+                    BackgroundColor="White"
+                    StrokeShape="RoundRectangle 22"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Fit route on map"
+                    SemanticProperties.Hint="Zoom map to show the entire route">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.18" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnRefitRouteTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M4,9 L4,4 L9,4 M15,4 L20,4 L20,9 M20,15 L20,20 L15,20 M9,20 L4,20 L4,15"
+                      Stroke="#333333"
+                      StrokeThickness="2"
+                      StrokeLineCap="Round"
+                      StrokeLineJoin="Round"
+                      WidthRequest="20"
+                      HeightRequest="20"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center" />
+            </Border>
+
+            <components:CurrentLocationButton x:Name="LocateButton"
+                                              Clicked="OnLocateClicked" />
+        </VerticalStackLayout>
+
+        <!-- Collapsible Draggable Bottom Sheet -->
+        <components:DraggableBottomSheet x:Name="BottomSheet"
+                                         ExpandedRatio="0.88"
+                                         HalfRatio="0.64"
+                                         CollapsedHeight="96"
+                                         InitialState="Half"
+                                         StateChanged="OnBottomSheetStateChanged"
+                                         VisibleHeightChanged="OnBottomSheetVisibleHeightChanged">
+            <components:DraggableBottomSheet.HeaderContent>
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="8"
+                      VerticalOptions="Center">
+                    <Border Grid.Column="0"
+                            WidthRequest="36"
+                            HeightRequest="36"
+                            StrokeThickness="0"
+                            BackgroundColor="Transparent"
+                            StrokeShape="RoundRectangle 18"
+                            VerticalOptions="Center"
+                            SemanticProperties.Description="Back"
+                            SemanticProperties.Hint="Go back">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackClicked" />
+                        </Border.GestureRecognizers>
+                        <Path Data="M15,6 L9,12 L15,18"
+                              Stroke="#3A3A3A"
+                              StrokeThickness="2.4"
+                              StrokeLineCap="Round"
+                              StrokeLineJoin="Round"
+                              WidthRequest="24"
+                              HeightRequest="24"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center" />
+                    </Border>
+
+                    <Label Grid.Column="1"
+                           Text="Ride Details"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#111111"
+                           VerticalOptions="Center"
+                           LineBreakMode="TailTruncation" />
+
+                    <Border x:Name="CollapsedSummaryPill"
+                            Grid.Column="2"
+                            IsVisible="False"
+                            StrokeThickness="0"
+                            BackgroundColor="#FFF3DC"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10,4"
+                            VerticalOptions="Center">
+                        <Label x:Name="CollapsedSummaryLabel"
+                               Text="₱13.00 · 16m"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="#B86B00" />
+                    </Border>
+                </Grid>
+            </components:DraggableBottomSheet.HeaderContent>
+
+            <components:DraggableBottomSheet.BodyContent>
+                <ScrollView>
+                    <VerticalStackLayout Padding="22,4,22,28" Spacing="20">
+                        <!-- Route Summary & Fare Card -->
+                        <Border StrokeThickness="0"
+                                BackgroundColor="White"
+                                StrokeShape="RoundRectangle 18"
+                                Padding="20,18">
+                            <Border.Shadow>
+                                <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.10" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnFareCardTapped" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                                    <Label x:Name="RouteTitleLabel"
+                                           Text="STI Dasmarinas - SM City Dasmarinas"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="#111111"
+                                           LineBreakMode="WordWrap" />
+                                    <Label x:Name="RouteStatsLabel"
+                                           Text="1 km - 16 mins - 1 Ride - No transfer"
+                                           FontSize="12"
+                                           TextColor="#4F4F4F" />
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Column="1"
+                                                     VerticalOptions="End"
+                                                     HorizontalOptions="End"
+                                                     Spacing="2"
+                                                     Margin="0,12,0,0">
+                                    <Label x:Name="TotalFareLabel"
+                                           Text="₱13.00"
+                                           FontSize="22"
+                                           FontAttributes="Bold"
+                                           TextColor="#111111"
+                                           HorizontalTextAlignment="End" />
+                                    <Label Text="Est. total fare"
+                                           FontSize="13"
+                                           TextColor="#4F4F4F"
+                                           HorizontalTextAlignment="End" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+
+                        <!-- McRAPTOR Recommendations Section -->
+                        <VerticalStackLayout Spacing="12">
+                            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                                <Border WidthRequest="26"
+                                        HeightRequest="26"
+                                        Stroke="#F6A000"
+                                        StrokeThickness="2"
+                                        BackgroundColor="White"
+                                        StrokeShape="RoundRectangle 13">
+                                    <Label Text="👍"
+                                           FontSize="12"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                                <Label Text="Recommendations"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#111111"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+
+                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                                <HorizontalStackLayout x:Name="RecommendationsHost"
+                                                       Spacing="14"
+                                                       Padding="2,4,12,8" />
+                            </ScrollView>
+                        </VerticalStackLayout>
+
+                        <!-- Dynamic Multi-Leg Trip Guide -->
+                        <components:TripGuideTimelineView x:Name="TripGuideView" />
+                    </VerticalStackLayout>
+                </ScrollView>
+            </components:DraggableBottomSheet.BodyContent>
+        </components:DraggableBottomSheet>
+    </Grid>
+</ContentPage>

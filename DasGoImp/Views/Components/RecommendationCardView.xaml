@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DasGoImp.Views.Components.RecommendationCardView">
+    <Border x:Name="CardBorder"
+            WidthRequest="236"
+            Stroke="Transparent"
+            StrokeThickness="1.8"
+            BackgroundColor="White"
+            StrokeShape="RoundRectangle 14"
+            Padding="14,12">
+        <Border.Shadow>
+            <Shadow Brush="Black" Offset="0,3" Radius="8" Opacity="0.09" />
+        </Border.Shadow>
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnCardTapped" />
+        </Border.GestureRecognizers>
+
+        <VerticalStackLayout Spacing="5">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <Label x:Name="TitleLabel"
+                       Grid.Column="0"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       TextColor="#111111"
+                       LineBreakMode="TailTruncation" />
+                <Label x:Name="DurationLabel"
+                       Grid.Column="1"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       TextColor="#111111"
+                       VerticalOptions="Center" />
+            </Grid>
+
+            <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                <Border x:Name="TagBadge"
+                        StrokeThickness="0"
+                        BackgroundColor="#FFF3DC"
+                        StrokeShape="RoundRectangle 4"
+                        Padding="6,2"
+                        IsVisible="False">
+                    <Label x:Name="TagLabel"
+                           FontSize="9.5"
+                           FontAttributes="Bold"
+                           TextColor="#B86B00" />
+                </Border>
+                <Label x:Name="SummaryLabel"
+                       FontSize="11"
+                       TextColor="#7A7A7A"
+                       VerticalOptions="Center"
+                       LineBreakMode="TailTruncation" />
+            </HorizontalStackLayout>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFareTapped" />
+                </Grid.GestureRecognizers>
+                <Label Grid.Column="0"
+                       Text="Est. Fare"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       TextColor="#111111" />
+                <Label x:Name="FareLabel"
+                       Grid.Column="1"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       TextColor="#111111" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>
+
