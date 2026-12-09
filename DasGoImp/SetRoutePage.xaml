@@ -57,16 +57,21 @@
 
                 <!-- Red Destination Pin -->
                 <Grid WidthRequest="26" HeightRequest="28" HorizontalOptions="Center">
-                    <Path Data="M12,2 C7.58,2 4,5.58 4,10 C4,15.5 12,24 12,24 C12,24 20,15.5 20,10 C20,5.58 16.42,2 12,2 Z"
-                          Fill="#EC4056"
-                          HorizontalOptions="Center"
-                          VerticalOptions="Center" />
-                    <Ellipse WidthRequest="7"
-                             HeightRequest="7"
-                             Fill="White"
-                             HorizontalOptions="Center"
-                             VerticalOptions="Start"
-                             Margin="0,6,0,0" />
+                    <Grid WidthRequest="16" HeightRequest="22" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Path Data="M8,0 C3.58,0 0,3.58 0,8 C0,13.5 8,22 8,22 C8,22 16,13.5 16,8 C16,3.58 12.42,0 8,0 Z"
+                              Fill="#EC4056"
+                              WidthRequest="16"
+                              HeightRequest="22"
+                              Aspect="Uniform"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center" />
+                        <Ellipse WidthRequest="7"
+                                 HeightRequest="7"
+                                 Fill="White"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Start"
+                                 Margin="0,4.5,0,0" />
+                    </Grid>
                 </Grid>
             </VerticalStackLayout>
 
@@ -246,25 +251,30 @@
                             <Border Grid.Column="0"
                                     WidthRequest="24"
                                     HeightRequest="24"
+                                    Padding="0"
                                     StrokeThickness="0"
                                     BackgroundColor="#F6A000"
                                     StrokeShape="RoundRectangle 12"
                                     VerticalOptions="Start"
                                     HorizontalOptions="Start"
                                     Margin="0,2,0,0">
-                                <Grid>
-                                    <Path Data="M7,2 C4.5,2 2.5,4 2.5,6.5 C2.5,9.8 7,14.5 7,14.5 C7,14.5 11.5,9.8 11.5,6.5 C11.5,4 9.5,2 7,2 Z"
+                                <Grid WidthRequest="10"
+                                      HeightRequest="14"
+                                      HorizontalOptions="Center"
+                                      VerticalOptions="Center">
+                                    <Path Data="M5,0 C2.24,0 0,2.24 0,5 C0,8.5 5,14 5,14 C5,14 10,8.5 10,5 C10,2.24 7.76,0 5,0 Z"
                                           Fill="White"
+                                          WidthRequest="10"
+                                          HeightRequest="14"
+                                          Aspect="Uniform"
                                           HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          TranslationX="5"
-                                          TranslationY="4" />
+                                          VerticalOptions="Center" />
                                     <Ellipse WidthRequest="4"
                                              HeightRequest="4"
                                              Fill="#F6A000"
                                              HorizontalOptions="Center"
                                              VerticalOptions="Start"
-                                             Margin="0,8,0,0" />
+                                             Margin="0,3,0,0" />
                                 </Grid>
                             </Border>
 
