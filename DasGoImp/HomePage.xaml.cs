@@ -22,6 +22,8 @@ public partial class HomePage : ContentPage
 
     private async void OnMapNavigated(object? sender, WebNavigatedEventArgs e)
     {
+        MapSkeleton.IsLoading = false;
+
         if (_hasAutoLocated)
             return;
 
@@ -55,6 +57,7 @@ public partial class HomePage : ContentPage
         }
         catch (Exception ex)
         {
+            MapSkeleton.IsLoading = false;
             await DisplayAlert("Map unavailable", $"The map could not be loaded. {ex.Message}", "OK");
         }
     }

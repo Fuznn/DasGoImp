@@ -7,6 +7,8 @@ public partial class QaPage : ContentPage
 {
     private readonly HashSet<string> _likingPostIds = new(StringComparer.Ordinal);
     private List<QaPost> _posts = [];
+    private bool _isLoading;
+    private bool _hasLoadedOnce;
     private bool _isNavigating;
 
     public QaPage()
@@ -22,15 +24,33 @@ public partial class QaPage : ContentPage
 
     private async Task LoadPostsAsync()
     {
+        if (_isLoading)
+            return;
+
+        _isLoading = true;
+        var showSkeleton = !_hasLoadedOnce || _posts.Count == 0;
+        if (showSkeleton)
+        {
+            PostList.IsVisible = false;
+            FeedSkeleton.IsLoading = true;
+        }
+
         try
         {
             var posts = await AppDataServices.Qa.GetPostsAsync(AuthService.CurrentUser?.Id);
             _posts = [.. posts];
+            _hasLoadedOnce = true;
             RefreshFilteredPosts();
         }
         catch (Exception ex)
         {
             await DisplayAlert("Unable to load posts", ex.Message, "OK");
+        }
+        finally
+        {
+            PostList.IsVisible = true;
+            FeedSkeleton.IsLoading = false;
+            _isLoading = false;
         }
     }
 

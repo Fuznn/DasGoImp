@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.Views.Components.ProfileSkeletonView">
+    <components:SkeletonContainer x:Name="ShimmerContainer">
+        <VerticalStackLayout Padding="24,48" Spacing="14">
+            <components:SkeletonBone WidthRequest="82"
+                                     HeightRequest="82"
+                                     CornerRadius="41"
+                                     HorizontalOptions="Center" />
+
+            <components:SkeletonBone WidthRequest="170"
+                                     HeightRequest="22"
+                                     CornerRadius="8"
+                                     HorizontalOptions="Center" />
+
+            <components:SkeletonBone WidthRequest="220"
+                                     HeightRequest="15"
+                                     CornerRadius="7"
+                                     HorizontalOptions="Center"
+                                     Margin="0,0,0,18" />
+
+            <Grid ColumnDefinitions="*,Auto" HeightRequest="44" Padding="6,0">
+                <components:SkeletonBone Grid.Column="0"
+                                         WidthRequest="110"
+                                         HeightRequest="16"
+                                         CornerRadius="6"
+                                         HorizontalOptions="Start"
+                                         VerticalOptions="Center" />
+                <components:SkeletonBone Grid.Column="1"
+                                         WidthRequest="16"
+                                         HeightRequest="16"
+                                         CornerRadius="8"
+                                         VerticalOptions="Center" />
+            </Grid>
+            <BoxView HeightRequest="1" Color="#D5D5D5" />
+
+            <Grid ColumnDefinitions="*,Auto" HeightRequest="44" Padding="6,0">
+                <components:SkeletonBone Grid.Column="0"
+                                         WidthRequest="90"
+                                         HeightRequest="16"
+                                         CornerRadius="6"
+                                         HorizontalOptions="Start"
+                                         VerticalOptions="Center" />
+                <components:SkeletonBone Grid.Column="1"
+                                         WidthRequest="16"
+                                         HeightRequest="16"
+                                         CornerRadius="8"
+                                         VerticalOptions="Center" />
+            </Grid>
+            <BoxView HeightRequest="1" Color="#D5D5D5" />
+
+            <components:SkeletonBone HeightRequest="48"
+                                     CornerRadius="12"
+                                     Margin="0,18,0,0" />
+        </VerticalStackLayout>
+    </components:SkeletonContainer>
+</ContentView>
+

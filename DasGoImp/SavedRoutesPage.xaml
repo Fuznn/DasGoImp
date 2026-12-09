@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:DasGoImp"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
              x:Class="DasGoImp.SavedRoutesPage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="#F8F8F8">
@@ -48,5 +49,8 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+
+        <components:SavedRoutesSkeletonView x:Name="SavedSkeleton"
+                                            Grid.Row="1" />
     </Grid>
 </ContentPage>

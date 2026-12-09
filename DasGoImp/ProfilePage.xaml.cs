@@ -4,6 +4,9 @@ namespace DasGoImp;
 
 public partial class ProfilePage : ContentPage
 {
+    private bool _isLoading;
+    private bool _hasLoadedProfile;
+    private string? _lastLoadedUserId;
     private bool _isNavigating;
 
     public ProfilePage()
@@ -11,10 +14,54 @@ public partial class ProfilePage : ContentPage
         InitializeComponent();
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        RefreshAccountDetails();
+        await LoadProfileAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        if (_isLoading)
+            return;
+
+        var currentUserId = AuthService.CurrentUser?.Id;
+        if (!AuthService.IsSignedIn)
+        {
+            _hasLoadedProfile = true;
+            _lastLoadedUserId = null;
+            ProfileSkeleton.IsLoading = false;
+            ProfileContent.IsVisible = true;
+            RefreshAccountDetails();
+            return;
+        }
+
+        var shouldShowSkeleton = !_hasLoadedProfile ||
+            !string.Equals(_lastLoadedUserId, currentUserId, StringComparison.Ordinal);
+
+        if (!shouldShowSkeleton)
+        {
+            RefreshAccountDetails();
+            return;
+        }
+
+        _isLoading = true;
+        ProfileContent.IsVisible = false;
+        ProfileSkeleton.IsLoading = true;
+
+        try
+        {
+            await ProfileService.RefreshCurrentUserAsync();
+            _hasLoadedProfile = true;
+            _lastLoadedUserId = AuthService.CurrentUser?.Id;
+            RefreshAccountDetails();
+        }
+        finally
+        {
+            ProfileContent.IsVisible = true;
+            ProfileSkeleton.IsLoading = false;
+            _isLoading = false;
+        }
     }
 
     private void RefreshAccountDetails()

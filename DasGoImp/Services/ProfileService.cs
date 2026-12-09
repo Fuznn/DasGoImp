@@ -107,5 +107,57 @@ public static class ProfileService
             return new AuthResult(false, message);
         }
     }
+
+    public static async Task<UserAccount?> RefreshCurrentUserAsync(CancellationToken cancellationToken = default)
+    {
+        var session = AuthService.GetCurrentSessionSnapshot();
+        if (session is null)
+            return AuthService.CurrentUser;
+
+        try
+        {
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(6));
+
+            var idToken = await AuthService.GetValidIdTokenAsync(timeoutCts.Token);
+            if (string.IsNullOrWhiteSpace(idToken))
+                return AuthService.CurrentUser;
+
+            var info = await FirebaseAuthClient.LookupUserAsync(idToken, timeoutCts.Token);
+            var currentSession = AuthService.GetCurrentSessionSnapshot() ?? session;
+            var fullName = info?.FullName;
+
+            if (string.IsNullOrWhiteSpace(fullName))
+            {
+                var profileName = await AuthSessionStore.TryFetchProfileNameAsync(
+                    currentSession.UserId,
+                    idToken,
+                    timeoutCts.Token);
+                if (!string.IsNullOrWhiteSpace(profileName))
+                    fullName = profileName;
+            }
+
+            var resolvedName = string.IsNullOrWhiteSpace(fullName) ? currentSession.FullName : fullName;
+            var resolvedEmail = string.IsNullOrWhiteSpace(info?.Email) ? currentSession.Email : info.Email;
+            var resolvedCreated = info is null || info.CreatedAtUtc == default
+                ? currentSession.CreatedAtUtc
+                : info.CreatedAtUtc;
+
+            var updatedSession = currentSession with
+            {
+                FullName = resolvedName,
+                Email = resolvedEmail,
+                CreatedAtUtc = resolvedCreated
+            };
+
+            return updatedSession != currentSession
+                ? AuthService.ApplyUpdatedSession(updatedSession)
+                : AuthService.CurrentUser;
+        }
+        catch
+        {
+            return AuthService.CurrentUser;
+        }
+    }
 }
 

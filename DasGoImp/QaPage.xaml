@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:DasGoImp"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
              x:Class="DasGoImp.QaPage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="#FAFAFA">
@@ -16,14 +17,22 @@
         </Grid>
 
         <Grid Grid.Row="1">
-            <Grid Padding="18,34,18,82" RowDefinitions="Auto,Auto,*" RowSpacing="0">
-                <SearchBar x:Name="PostSearchBar"
-                           Grid.Row="0"
-                           Placeholder="Search comments, post..."
-                           TextColor="#111111"
-                           PlaceholderColor="#777777"
-                           BackgroundColor="#E9E9E9"
-                           TextChanged="OnPostSearchTextChanged" />
+            <Grid Padding="18,26,18,82" RowDefinitions="Auto,Auto,*" RowSpacing="0">
+                <Border Grid.Row="0"
+                        StrokeThickness="0"
+                        BackgroundColor="#EFEFEF"
+                        StrokeShape="RoundRectangle 23"
+                        HeightRequest="46"
+                        Padding="6,0,10,0">
+                    <SearchBar x:Name="PostSearchBar"
+                               Placeholder="Search comments, post..."
+                               TextColor="#111111"
+                               PlaceholderColor="#777777"
+                               BackgroundColor="Transparent"
+                               FontSize="15"
+                               VerticalOptions="Center"
+                               TextChanged="OnPostSearchTextChanged" />
+                </Border>
 
                 <Label Grid.Row="1"
                        Text="Recent Post"
@@ -109,6 +118,9 @@
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 </CollectionView>
+
+                <components:QaFeedSkeletonView x:Name="FeedSkeleton"
+                                               Grid.Row="2" />
             </Grid>
 
             <Button Text="＋"

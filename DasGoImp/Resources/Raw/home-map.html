@@ -4,10 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <style>
-    html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #e8f1f2; }
-    body { font-family: Arial, sans-serif; }
+    html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #edf2f4; }
+    body { font-family: Arial, sans-serif; position: relative; }
     .maplibregl-ctrl-attrib, .leaflet-control-attribution { font-size: 10px; }
-    #map-error { display: none; position: absolute; z-index: 999; left: 24px; right: 24px; top: 44%; transform: translateY(-50%); padding: 16px 20px; border-radius: 14px; background: white; color: #444; text-align: center; box-shadow: 0 4px 16px #0003; }
+    #map-skeleton { position: absolute; inset: 0; z-index: 1100; background: #edf2f4; overflow: hidden; pointer-events: none; transition: opacity 0.35s ease; }
+    #map-skeleton.hidden { opacity: 0; }
+    #map-skeleton svg { width: 100%; height: 100%; display: block; }
+    .map-shimmer { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 28%, rgba(255,255,255,0.48) 50%, transparent 72%); background-size: 220% 100%; animation: mapShimmer 1.6s ease-in-out infinite; }
+    #map-skeleton.paused .map-shimmer { animation: none; opacity: 0; }
+    .map-loading-pill { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 20px; background: rgba(255,255,255,0.94); color: #555; font-size: 12px; font-weight: bold; box-shadow: 0 3px 12px rgba(0,0,0,0.10); }
+    #map-skeleton.paused .map-loading-pill { display: none; }
+    .map-loading-dot { width: 8px; height: 8px; border-radius: 50%; background: #F6A000; animation: dotPulse 1.1s ease-in-out infinite; }
+    @keyframes mapShimmer { 0% { background-position: 180% 0; } 100% { background-position: -60% 0; } }
+    @keyframes dotPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+    #map-error { display: none; position: absolute; z-index: 1200; left: 24px; right: 24px; top: 44%; transform: translateY(-50%); padding: 16px 20px; border-radius: 14px; background: white; color: #444; text-align: center; box-shadow: 0 4px 16px #0003; }
     #map-error-detail { font-size: 11px; color: #777; margin-top: 6px; }
     #map-retry { margin-top: 12px; padding: 8px 18px; border: 0; border-radius: 18px; background: #F6A000; color: #fff; font-weight: bold; font-size: 13px; cursor: pointer; }
     .location-dot { width: 18px; height: 18px; border: 3px solid white; border-radius: 50%; background: #1b8a5a; box-shadow: 0 1px 5px #0008; box-sizing: border-box; }
@@ -17,6 +27,51 @@
 </head>
 <body>
   <div id="map" aria-label="Interactive map"></div>
+  <div id="map-skeleton" aria-hidden="true">
+    <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="800" fill="#edf2f4" />
+      <path d="M-20 130 Q140 165 240 120 T430 155 L430 190 Q245 155 140 198 T-20 164 Z" fill="#d6e6f2" />
+      <rect x="24" y="42" width="110" height="68" rx="12" fill="#e2e8ee" />
+      <rect x="158" y="34" width="128" height="72" rx="12" fill="#dceae2" />
+      <rect x="304" y="48" width="76" height="64" rx="12" fill="#e2e8ee" />
+      <rect x="28" y="220" width="96" height="92" rx="14" fill="#dceae2" />
+      <rect x="148" y="218" width="136" height="88" rx="12" fill="#e2e8ee" />
+      <rect x="304" y="214" width="74" height="106" rx="12" fill="#e2e8ee" />
+      <rect x="24" y="344" width="146" height="104" rx="14" fill="#e2e8ee" />
+      <rect x="192" y="338" width="102" height="114" rx="14" fill="#dceae2" />
+      <rect x="312" y="350" width="68" height="98" rx="12" fill="#e2e8ee" />
+      <rect x="30" y="478" width="116" height="96" rx="12" fill="#e2e8ee" />
+      <rect x="166" y="484" width="122" height="90" rx="12" fill="#e2e8ee" />
+      <rect x="306" y="474" width="72" height="108" rx="12" fill="#dceae2" />
+      <rect x="26" y="610" width="142" height="112" rx="14" fill="#dceae2" />
+      <rect x="188" y="608" width="186" height="114" rx="14" fill="#e2e8ee" />
+      <g stroke="#f7f9fa" stroke-width="6" stroke-linecap="round" fill="none">
+        <path d="M0 118 L400 118" />
+        <path d="M0 326 L400 326" />
+        <path d="M0 462 L400 462" />
+        <path d="M0 594 L400 594" />
+        <path d="M138 0 L138 800" />
+        <path d="M294 0 L294 800" />
+      </g>
+      <g stroke="#d5dde5" stroke-width="14" stroke-linecap="round" fill="none">
+        <path d="M-20 206 Q160 198 420 264" />
+        <path d="M214 -10 Q186 380 236 810" />
+        <path d="M-20 578 Q190 544 420 622" />
+      </g>
+      <g stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none">
+        <path d="M-20 206 Q160 198 420 264" />
+        <path d="M214 -10 Q186 380 236 810" />
+        <path d="M-20 578 Q190 544 420 622" />
+      </g>
+      <circle cx="204" cy="212" r="14" fill="#ffffff" stroke="#d5dde5" stroke-width="3" />
+      <circle cx="218" cy="566" r="11" fill="#ffffff" stroke="#d5dde5" stroke-width="2.5" />
+    </svg>
+    <div class="map-shimmer"></div>
+    <div class="map-loading-pill">
+      <span class="map-loading-dot"></span>
+      <span>Loading map...</span>
+    </div>
+  </div>
   <div id="map-error" role="status">
     <div>The map could not load. Check your internet connection and tap Retry.</div>
     <div id="map-error-detail"></div>
@@ -25,6 +80,7 @@
   <script>
     window.pendingMapCommands = [];
     let activeEngine = null;
+    let skeletonHideTimer = null;
     const dispatch = (action, ...args) => {
       if (activeEngine && activeEngine[action]) activeEngine[action](...args);
       else window.pendingMapCommands.push([action, ...args]);
@@ -68,10 +124,29 @@
       } catch { return false; }
     }
 
+    function showMapSkeleton() {
+      const skeleton = document.getElementById('map-skeleton');
+      if (!skeleton) return;
+      if (skeletonHideTimer) { clearTimeout(skeletonHideTimer); skeletonHideTimer = null; }
+      skeleton.style.display = 'block';
+      skeleton.classList.remove('hidden', 'paused');
+    }
+
+    function hideMapSkeleton() {
+      const skeleton = document.getElementById('map-skeleton');
+      if (!skeleton) return;
+      skeleton.classList.add('hidden');
+      if (skeletonHideTimer) clearTimeout(skeletonHideTimer);
+      skeletonHideTimer = setTimeout(() => {
+        if (skeleton.classList.contains('hidden')) skeleton.style.display = 'none';
+      }, 360);
+    }
+
     function activateEngine(api) {
       activeEngine = api;
       window.mapLoaded = true;
       document.getElementById('map-error').style.display = 'none';
+      hideMapSkeleton();
       for (const [action, ...args] of window.pendingMapCommands.splice(0)) {
         if (api[action]) api[action](...args);
       }
@@ -79,6 +154,8 @@
 
     function showMapError(reason) {
       window.mapLoaded = false;
+      const skeleton = document.getElementById('map-skeleton');
+      if (skeleton) skeleton.classList.add('paused');
       document.getElementById('map-error-detail').textContent = reason || '';
       document.getElementById('map-error').style.display = 'block';
     }
@@ -91,6 +168,7 @@
 
     window.retryMapLoad = () => {
       activeEngine = null;
+      showMapSkeleton();
       document.getElementById('map-error').style.display = 'none';
       document.getElementById('map').innerHTML = '';
       if (supportsWebGL2()) window.initMapLibreEngine(activateEngine, startLeafletFallback);

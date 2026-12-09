@@ -14,6 +14,9 @@
                  Navigated="OnMapNavigated"
                  SemanticProperties.Description="Interactive map showing selected route" />
 
+        <components:MapSkeletonOverlay x:Name="MapSkeleton"
+                                         IsLoading="True" />
+
         <!-- Back Button over Map -->
         <Button x:Name="MapBackButton"
                 Text="←"

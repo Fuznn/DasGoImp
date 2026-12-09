@@ -183,12 +183,14 @@ public partial class RecommendRoutePage : ContentPage
         }
         catch (Exception ex)
         {
+            MapSkeleton.IsLoading = false;
             await DisplayAlert("Map unavailable", $"The map could not be loaded. {ex.Message}", "OK");
         }
     }
 
     private async void OnMapNavigated(object? sender, WebNavigatedEventArgs e)
     {
+        MapSkeleton.IsLoading = false;
         _isMapReady = true;
         await RenderSelectedRouteOnMapAsync();
     }

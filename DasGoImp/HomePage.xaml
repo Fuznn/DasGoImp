@@ -4,7 +4,7 @@
              xmlns:components="clr-namespace:DasGoImp.Views.Components"
              x:Class="DasGoImp.HomePage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#E8F1F2">
+             BackgroundColor="#EDF2F4">
     <Grid>
         <WebView x:Name="MapWebView"
                  Source="about:blank"
@@ -12,32 +12,51 @@
                  VerticalOptions="Fill"
                  SemanticProperties.Description="Interactive map of Dasmariñas, Cavite" />
 
+        <components:MapSkeletonOverlay x:Name="MapSkeleton"
+                                         IsLoading="True" />
+
         <Border StrokeThickness="0"
                 BackgroundColor="White"
-                StrokeShape="RoundRectangle 28"
-                HeightRequest="54"
+                StrokeShape="RoundRectangle 25"
+                HeightRequest="50"
                 Margin="20,18,20,0"
                 VerticalOptions="Start"
-                Padding="15,0">
+                Padding="14,0,8,0">
+            <Border.Shadow>
+                <Shadow Brush="Black" Offset="0,3" Radius="10" Opacity="0.12" />
+            </Border.Shadow>
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnSearchBarTapped" />
             </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="*,42" VerticalOptions="Center">
+            <Grid ColumnDefinitions="*,38" VerticalOptions="Center">
                 <SearchBar x:Name="PlaceSearchBar"
                            Grid.Column="0"
                            Placeholder="Search place"
                            BackgroundColor="Transparent"
                            CancelButtonColor="#888888"
-                           FontSize="16"
+                           FontSize="15"
                            Focused="OnSearchBarFocused"
                            SearchButtonPressed="OnSearchButtonPressed" />
-                <ImageButton Grid.Column="1"
-                             Source="search.svg"
-                             BackgroundColor="Transparent"
-                             HeightRequest="32"
-                             WidthRequest="32"
-                             Clicked="OnSearchButtonClicked"
-                             SemanticProperties.Hint="Search places" />
+                <Border Grid.Column="1"
+                        WidthRequest="34"
+                        HeightRequest="34"
+                        StrokeThickness="0"
+                        BackgroundColor="#F2F4F7"
+                        StrokeShape="RoundRectangle 17"
+                        HorizontalOptions="End"
+                        VerticalOptions="Center"
+                        SemanticProperties.Description="Search places"
+                        SemanticProperties.Hint="Search places">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSearchButtonClicked" />
+                    </Border.GestureRecognizers>
+                    <Image Source="search.svg"
+                           WidthRequest="16"
+                           HeightRequest="16"
+                           Aspect="AspectFit"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
             </Grid>
         </Border>
 

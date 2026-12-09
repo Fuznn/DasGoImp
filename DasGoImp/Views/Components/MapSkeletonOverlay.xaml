@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
+             x:Class="DasGoImp.Views.Components.MapSkeletonOverlay"
+             InputTransparent="True"
+             CascadeInputTransparent="True">
+    <Grid BackgroundColor="#EDF2F4" InputTransparent="True">
+        <components:SkeletonContainer x:Name="ShimmerContainer"
+                                      InputTransparent="True">
+            <Grid InputTransparent="True">
+                <!-- Stylized Map Blocks & Roads -->
+                <Grid RowDefinitions="120,38,140,120,*"
+                      ColumnDefinitions="130,*,110"
+                      RowSpacing="10"
+                      ColumnSpacing="10"
+                      Padding="16,24"
+                      InputTransparent="True">
+                    <Border Grid.Row="0" Grid.Column="0" StrokeThickness="0" BackgroundColor="#E2E8EE" StrokeShape="RoundRectangle 12" />
+                    <Border Grid.Row="0" Grid.Column="1" StrokeThickness="0" BackgroundColor="#DCEAE2" StrokeShape="RoundRectangle 12" />
+                    <Border Grid.Row="0" Grid.Column="2" StrokeThickness="0" BackgroundColor="#E2E8EE" StrokeShape="RoundRectangle 12" />
+
+                    <Border Grid.Row="1" Grid.ColumnSpan="3" StrokeThickness="0" BackgroundColor="#D6E6F2" StrokeShape="RoundRectangle 10" />
+
+                    <Border Grid.Row="2" Grid.Column="0" StrokeThickness="0" BackgroundColor="#DCEAE2" StrokeShape="RoundRectangle 14" />
+                    <Border Grid.Row="2" Grid.Column="1" StrokeThickness="0" BackgroundColor="#E2E8EE" StrokeShape="RoundRectangle 12" />
+                    <Border Grid.Row="2" Grid.Column="2" StrokeThickness="0" BackgroundColor="#E2E8EE" StrokeShape="RoundRectangle 12" />
+
+                    <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" StrokeThickness="0" BackgroundColor="#E2E8EE" StrokeShape="RoundRectangle 14" />
+                    <Border Grid.Row="3" Grid.Column="2" StrokeThickness="0" BackgroundColor="#DCEAE2" StrokeShape="RoundRectangle 14" />
+
+                    <Border Grid.Row="4" Grid.Column="0" StrokeThickness="0" BackgroundColor="#DCEAE2" StrokeShape="RoundRectangle 14" />
+                    <Border Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" StrokeThickness="0" BackgroundColor="#E2E8EE" StrokeShape="RoundRectangle 14" />
+                </Grid>
+
+                <!-- Stylized Arterial Road Lines -->
+                <BoxView HeightRequest="10"
+                         Color="White"
+                         VerticalOptions="Start"
+                         Margin="0,190,0,0" />
+                <BoxView WidthRequest="10"
+                         Color="White"
+                         HorizontalOptions="Center"
+                         Margin="24,0,0,0" />
+                <BoxView HeightRequest="8"
+                         Color="White"
+                         VerticalOptions="End"
+                         Margin="0,0,0,175" />
+
+                <!-- Subtle Map Loading Indicator Pill -->
+                <Border StrokeThickness="0"
+                        BackgroundColor="#F0FFFFFF"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="16,8"
+                        HorizontalOptions="Center"
+                        VerticalOptions="End"
+                        Margin="0,0,0,26">
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Offset="0,3" Radius="10" Opacity="0.10" />
+                    </Border.Shadow>
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Ellipse WidthRequest="8"
+                                 HeightRequest="8"
+                                 Fill="#F6A000"
+                                 VerticalOptions="Center" />
+                        <Label Text="Loading map..."
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="#555555"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+        </components:SkeletonContainer>
+    </Grid>
+</ContentView>
+

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:DasGoImp.Views.Components"
              x:Class="DasGoImp.ProfilePage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="#F8F8F8">
@@ -16,7 +17,8 @@
                    VerticalOptions="Center" />
         </Grid>
 
-        <VerticalStackLayout Grid.Row="1"
+        <VerticalStackLayout x:Name="ProfileContent"
+                             Grid.Row="1"
                              Padding="24,48"
                              Spacing="14">
             <Border WidthRequest="82"
@@ -75,5 +77,8 @@
                     Margin="0,18,0,0"
                     Clicked="OnSignOutClicked" />
         </VerticalStackLayout>
+
+        <components:ProfileSkeletonView x:Name="ProfileSkeleton"
+                                        Grid.Row="1" />
     </Grid>
 </ContentPage>
