@@ -85,6 +85,9 @@ public sealed class QaCommentEntity
     public string AuthorUserId { get; set; } = string.Empty;
     public string AuthorName { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
+    public string? ParentCommentId { get; set; }
+    public string? ReplyToAuthor { get; set; }
+    public int VoteScore { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAtUtc { get; set; }
 }

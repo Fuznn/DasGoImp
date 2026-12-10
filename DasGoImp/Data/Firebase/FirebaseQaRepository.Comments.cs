@@ -4,20 +4,22 @@ public sealed partial class FirebaseQaRepository
 {
     public async Task<IReadOnlyList<QaComment>> GetCommentsAsync(
         string postId,
+        string? currentUserId = null,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(postId))
             return [];
 
+        var userKey = NormalizeUserKey(currentUserId);
         var commentsPath = $"{CollectionPath}/{Uri.EscapeDataString(postId)}/comments";
         var docs = await _firestore.ListDocumentsAsync(commentsPath, cancellationToken: cancellationToken);
 
-        return docs
-            .Select(doc => FirestoreDocumentMapper.ToQaCommentEntity(doc, postId))
-            .OrderBy(entity => entity.CreatedAtUtc)
-            .Select(MapToQaComment)
-            .ToList();
+        var mapped = docs
+            .Select(doc => FirestoreDocumentMapper.ToQaCommentRecord(doc, postId))
+            .Select(record => MapToQaComment(record.Entity, record.LikedByUserIds, record.DislikedByUserIds, userKey));
+
+        return QaCommentTreeBuilder.BuildThreadedList(mapped);
     }
 
     public async Task<(QaComment Comment, int CommentsCount)> AddCommentAsync(
@@ -25,6 +27,8 @@ public sealed partial class FirebaseQaRepository
         string authorUserId,
         string authorName,
         string body,
+        string? parentCommentId = null,
+        string? replyToAuthor = null,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -36,6 +40,9 @@ public sealed partial class FirebaseQaRepository
             AuthorUserId = userKey,
             AuthorName = string.IsNullOrWhiteSpace(authorName) ? "u/Guest" : authorName.Trim(),
             Body = body.Trim(),
+            ParentCommentId = string.IsNullOrWhiteSpace(parentCommentId) ? null : parentCommentId.Trim(),
+            ReplyToAuthor = string.IsNullOrWhiteSpace(replyToAuthor) ? null : replyToAuthor.Trim(),
+            VoteScore = 0,
             CreatedAtUtc = DateTime.UtcNow
         };
 
@@ -79,7 +86,7 @@ public sealed partial class FirebaseQaRepository
         if (doc is null)
             throw new FirebaseException("Comment not found.", "NOT_FOUND");
 
-        var entity = FirestoreDocumentMapper.ToQaCommentEntity(doc.RootElement, postId);
+        var (entity, likedBy, dislikedBy) = FirestoreDocumentMapper.ToQaCommentRecord(doc.RootElement, postId);
         if (!string.Equals(entity.AuthorUserId, userKey, StringComparison.Ordinal))
             throw new FirebaseException("You can only edit your own comments.", "PERMISSION_DENIED");
 
@@ -98,7 +105,7 @@ public sealed partial class FirebaseQaRepository
             ["body", "updatedAtUtc"],
             cancellationToken);
 
-        return MapToQaComment(entity);
+        return MapToQaComment(entity, likedBy, dislikedBy, userKey);
     }
 
     public async Task<(bool Deleted, int CommentsCount)> DeleteCommentAsync(
@@ -146,5 +153,75 @@ public sealed partial class FirebaseQaRepository
 
         return (true, newCommentsCount);
     }
-}
 
+    public async Task<(CommentVoteState UserVote, int VoteScore)> VoteCommentAsync(
+        string postId,
+        string commentId,
+        string userId,
+        CommentVoteState desiredVote,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (string.IsNullOrWhiteSpace(postId) || string.IsNullOrWhiteSpace(commentId))
+            return (CommentVoteState.None, 0);
+
+        var userKey = NormalizeUserKey(userId);
+        var commentPath = $"{CollectionPath}/{Uri.EscapeDataString(postId)}/comments/{Uri.EscapeDataString(commentId)}";
+
+        using var doc = await _firestore.GetDocumentAsync(commentPath, cancellationToken);
+        if (doc is null)
+            return (CommentVoteState.None, 0);
+
+        var (_, likedBy, dislikedBy) = FirestoreDocumentMapper.ToQaCommentRecord(doc.RootElement, postId);
+        CommentVoteState newState;
+
+        if (desiredVote == CommentVoteState.Liked)
+        {
+            if (likedBy.Remove(userKey))
+            {
+                newState = CommentVoteState.None;
+            }
+            else
+            {
+                dislikedBy.Remove(userKey);
+                likedBy.Add(userKey);
+                newState = CommentVoteState.Liked;
+            }
+        }
+        else if (desiredVote == CommentVoteState.Disliked)
+        {
+            if (dislikedBy.Remove(userKey))
+            {
+                newState = CommentVoteState.None;
+            }
+            else
+            {
+                likedBy.Remove(userKey);
+                dislikedBy.Add(userKey);
+                newState = CommentVoteState.Disliked;
+            }
+        }
+        else
+        {
+            likedBy.Remove(userKey);
+            dislikedBy.Remove(userKey);
+            newState = CommentVoteState.None;
+        }
+
+        var newScore = likedBy.Count - dislikedBy.Count;
+        var patchFields = new Dictionary<string, object>
+        {
+            ["voteScore"] = FirestoreDocumentMapper.IntField(newScore),
+            ["likedByUserIds"] = FirestoreDocumentMapper.StringArrayField(likedBy),
+            ["dislikedByUserIds"] = FirestoreDocumentMapper.StringArrayField(dislikedBy)
+        };
+
+        using var _ = await _firestore.UpsertDocumentAsync(
+            commentPath,
+            patchFields,
+            ["voteScore", "likedByUserIds", "dislikedByUserIds"],
+            cancellationToken);
+
+        return (newState, newScore);
+    }
+}

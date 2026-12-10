@@ -49,6 +49,7 @@ public interface IQaRepository
 
     Task<IReadOnlyList<QaComment>> GetCommentsAsync(
         string postId,
+        string? currentUserId = null,
         CancellationToken cancellationToken = default);
 
     Task<(QaComment Comment, int CommentsCount)> AddCommentAsync(
@@ -56,6 +57,8 @@ public interface IQaRepository
         string authorUserId,
         string authorName,
         string body,
+        string? parentCommentId = null,
+        string? replyToAuthor = null,
         CancellationToken cancellationToken = default);
 
     Task<QaPost> UpdatePostAsync(
@@ -81,5 +84,12 @@ public interface IQaRepository
         string postId,
         string commentId,
         string userId,
+        CancellationToken cancellationToken = default);
+
+    Task<(CommentVoteState UserVote, int VoteScore)> VoteCommentAsync(
+        string postId,
+        string commentId,
+        string userId,
+        CommentVoteState desiredVote,
         CancellationToken cancellationToken = default);
 }

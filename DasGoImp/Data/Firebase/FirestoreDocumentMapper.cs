@@ -113,31 +113,54 @@ public static class FirestoreDocumentMapper
 
     public static Dictionary<string, object> ToQaCommentFields(QaCommentEntity entity)
     {
-        return new Dictionary<string, object>
+        var fields = new Dictionary<string, object>
         {
             ["postId"] = StringField(entity.PostId),
             ["authorUserId"] = StringField(entity.AuthorUserId),
             ["authorName"] = StringField(entity.AuthorName),
             ["body"] = StringField(entity.Body),
+            ["voteScore"] = IntField(entity.VoteScore),
+            ["likedByUserIds"] = StringArrayField([]),
+            ["dislikedByUserIds"] = StringArrayField([]),
             ["createdAtUtc"] = TimestampField(entity.CreatedAtUtc == default ? DateTime.UtcNow : entity.CreatedAtUtc)
         };
+
+        if (!string.IsNullOrWhiteSpace(entity.ParentCommentId))
+            fields["parentCommentId"] = StringField(entity.ParentCommentId);
+
+        if (!string.IsNullOrWhiteSpace(entity.ReplyToAuthor))
+            fields["replyToAuthor"] = StringField(entity.ReplyToAuthor);
+
+        return fields;
     }
 
-    public static QaCommentEntity ToQaCommentEntity(JsonElement doc, string fallbackPostId)
+    public static (QaCommentEntity Entity, HashSet<string> LikedByUserIds, HashSet<string> DislikedByUserIds) ToQaCommentRecord(
+        JsonElement doc,
+        string fallbackPostId)
     {
         var fields = GetFieldsElement(doc);
         var postId = GetString(fields, "postId");
-        return new QaCommentEntity
+        var parentCommentId = GetString(fields, "parentCommentId");
+        var replyToAuthor = GetString(fields, "replyToAuthor");
+        var entity = new QaCommentEntity
         {
             Id = ExtractDocumentId(doc),
             PostId = string.IsNullOrWhiteSpace(postId) ? fallbackPostId : postId,
             AuthorUserId = GetString(fields, "authorUserId"),
             AuthorName = GetString(fields, "authorName"),
             Body = GetString(fields, "body"),
+            ParentCommentId = string.IsNullOrWhiteSpace(parentCommentId) ? null : parentCommentId,
+            ReplyToAuthor = string.IsNullOrWhiteSpace(replyToAuthor) ? null : replyToAuthor,
+            VoteScore = GetInt(fields, "voteScore"),
             CreatedAtUtc = GetTimestamp(fields, "createdAtUtc"),
             UpdatedAtUtc = GetOptionalTimestamp(fields, "updatedAtUtc")
         };
+
+        return (entity, GetStringSet(fields, "likedByUserIds"), GetStringSet(fields, "dislikedByUserIds"));
     }
+
+    public static QaCommentEntity ToQaCommentEntity(JsonElement doc, string fallbackPostId)
+        => ToQaCommentRecord(doc, fallbackPostId).Entity;
 
     public static JsonElement GetFieldsElement(JsonElement doc)
         => doc.TryGetProperty("fields", out var fields) && fields.ValueKind == JsonValueKind.Object
@@ -220,23 +243,7 @@ public static class FirestoreDocumentMapper
     }
 
     public static DateTime GetTimestamp(JsonElement fields, string name)
-    {
-        if (fields.ValueKind != JsonValueKind.Object ||
-            !fields.TryGetProperty(name, out var fieldObj) ||
-            !fieldObj.TryGetProperty("timestampValue", out var tsProp) ||
-            tsProp.ValueKind != JsonValueKind.String)
-        {
-            return DateTime.UtcNow;
-        }
-
-        return DateTime.TryParse(
-            tsProp.GetString(),
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
-            out var parsed)
-            ? parsed
-            : DateTime.UtcNow;
-    }
+        => GetOptionalTimestamp(fields, name) ?? DateTime.UtcNow;
 
     public static DateTime? GetOptionalTimestamp(JsonElement fields, string name)
     {

@@ -210,8 +210,21 @@ public sealed partial class FirebaseQaRepository : IQaRepository
             entity.UpdatedAtUtc.HasValue);
     }
 
-    private static QaComment MapToQaComment(QaCommentEntity entity)
+    private static QaComment MapToQaComment(
+        QaCommentEntity entity,
+        IReadOnlyCollection<string>? likedByUserIds = null,
+        IReadOnlyCollection<string>? dislikedByUserIds = null,
+        string? currentUserId = null)
     {
+        var userVote = CommentVoteState.None;
+        if (!string.IsNullOrWhiteSpace(currentUserId))
+        {
+            if (likedByUserIds is not null && likedByUserIds.Contains(currentUserId))
+                userVote = CommentVoteState.Liked;
+            else if (dislikedByUserIds is not null && dislikedByUserIds.Contains(currentUserId))
+                userVote = CommentVoteState.Disliked;
+        }
+
         return new QaComment(
             entity.Id,
             entity.PostId,
@@ -220,7 +233,11 @@ public sealed partial class FirebaseQaRepository : IQaRepository
             entity.Body,
             FormatRelativeAge(entity.CreatedAtUtc),
             entity.CreatedAtUtc,
-            entity.UpdatedAtUtc.HasValue);
+            entity.UpdatedAtUtc.HasValue,
+            entity.ParentCommentId,
+            entity.ReplyToAuthor,
+            entity.VoteScore,
+            userVote);
     }
 
     private static string FormatRelativeAge(DateTime createdAtUtc)

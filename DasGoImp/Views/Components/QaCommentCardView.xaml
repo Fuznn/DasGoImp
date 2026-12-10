@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:DasGoImp"
+             x:Class="DasGoImp.Views.Components.QaCommentCardView"
+             x:DataType="models:QaComment">
+    <Grid Margin="{Binding CardMargin}"
+          ColumnDefinitions="Auto,*"
+          ColumnSpacing="8">
+        <!-- Vertical Thread Connector for Nested Replies -->
+        <Border Grid.Column="0"
+                WidthRequest="3"
+                StrokeThickness="0"
+                BackgroundColor="#F6C873"
+                StrokeShape="RoundRectangle 2"
+                IsVisible="{Binding ShowThreadLine}"
+                VerticalOptions="Fill"
+                Margin="0,4" />
+
+        <!-- Comment / Reply Card -->
+        <Border Grid.Column="1"
+                BackgroundColor="{Binding CardBackgroundColor}"
+                Stroke="#EAEAEA"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 14"
+                Padding="14,12,14,8">
+            <VerticalStackLayout Spacing="0">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                        <Border WidthRequest="30"
+                                HeightRequest="30"
+                                StrokeThickness="0"
+                                BackgroundColor="#FFF3DC"
+                                StrokeShape="RoundRectangle 15">
+                            <Label Text="{Binding AuthorInitial}"
+                                   TextColor="#F6A000"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <Label Text="{Binding Author}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="#111111"
+                               VerticalOptions="Center" />
+                        <Label Text="•"
+                               FontSize="13"
+                               TextColor="#999999"
+                               VerticalOptions="Center" />
+                        <Label Text="{Binding Age}"
+                               FontSize="13"
+                               TextColor="#888888"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Button Grid.Column="1"
+                            Text="⋯"
+                            FontSize="18"
+                            TextColor="#888888"
+                            BackgroundColor="Transparent"
+                            Padding="6,0"
+                            MinimumWidthRequest="32"
+                            MinimumHeightRequest="30"
+                            VerticalOptions="Center"
+                            IsVisible="{Binding IsOwnedByCurrentUser}"
+                            Clicked="OnOptionsClicked"
+                            SemanticProperties.Hint="Comment options" />
+                </Grid>
+
+                <Label Text="{Binding ReplyTargetText}"
+                       IsVisible="{Binding HasReplyTarget}"
+                       FontSize="12.5"
+                       TextColor="#888888"
+                       Margin="38,2,0,2" />
+
+                <Label Text="{Binding Body}"
+                       FontSize="15"
+                       TextColor="#222222"
+                       LineHeight="1.3"
+                       Margin="38,4,0,4" />
+
+                <HorizontalStackLayout Margin="34,2,0,0"
+                                       Spacing="14"
+                                       VerticalOptions="Center">
+                    <Border BackgroundColor="#F5F5F5"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 14"
+                            Padding="4,0">
+                        <HorizontalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Button Text="▲"
+                                    TextColor="{Binding LikeButtonColor}"
+                                    FontSize="12"
+                                    BackgroundColor="Transparent"
+                                    Padding="6,2"
+                                    MinimumWidthRequest="28"
+                                    MinimumHeightRequest="28"
+                                    Clicked="OnLikeClicked"
+                                    SemanticProperties.Hint="Like comment" />
+                            <Label Text="{Binding VoteScoreText}"
+                                   TextColor="{Binding ScoreTextColor}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   HorizontalTextAlignment="Center"
+                                   MinimumWidthRequest="18" />
+                            <Button Text="▼"
+                                    TextColor="{Binding DislikeButtonColor}"
+                                    FontSize="12"
+                                    BackgroundColor="Transparent"
+                                    Padding="6,2"
+                                    MinimumWidthRequest="28"
+                                    MinimumHeightRequest="28"
+                                    Clicked="OnDislikeClicked"
+                                    SemanticProperties.Hint="Dislike comment" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <Button Text="Reply"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="#777777"
+                            BackgroundColor="Transparent"
+                            Padding="4,2"
+                            MinimumHeightRequest="28"
+                            Clicked="OnReplyClicked" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>

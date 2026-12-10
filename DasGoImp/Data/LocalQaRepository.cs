@@ -36,6 +36,7 @@ public sealed partial class LocalQaRepository : IQaRepository
 
     private readonly List<QaCommentEntity> _comments = [];
     private readonly HashSet<string> _sessionLikes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, CommentVoteState> _commentVotes = new(StringComparer.Ordinal);
 
     public Task<IReadOnlyList<QaPost>> GetPostsAsync(
         string? currentUserId,
@@ -186,8 +187,13 @@ public sealed partial class LocalQaRepository : IQaRepository
             entity.UpdatedAtUtc.HasValue);
     }
 
-    private static QaComment MapToQaComment(QaCommentEntity entity)
+    private QaComment MapToQaComment(QaCommentEntity entity, string? userKey = null)
     {
+        var userVote = !string.IsNullOrWhiteSpace(userKey) &&
+                       _commentVotes.TryGetValue(BuildCommentVoteKey(entity.PostId, entity.Id, userKey), out var savedVote)
+            ? savedVote
+            : CommentVoteState.None;
+
         return new QaComment(
             entity.Id,
             entity.PostId,
@@ -196,7 +202,11 @@ public sealed partial class LocalQaRepository : IQaRepository
             entity.Body,
             FormatRelativeAge(entity.CreatedAtUtc),
             entity.CreatedAtUtc,
-            entity.UpdatedAtUtc.HasValue);
+            entity.UpdatedAtUtc.HasValue,
+            entity.ParentCommentId,
+            entity.ReplyToAuthor,
+            entity.VoteScore,
+            userVote);
     }
 
     private static string FormatRelativeAge(DateTime createdAtUtc)
@@ -217,4 +227,7 @@ public sealed partial class LocalQaRepository : IQaRepository
 
     private static string BuildLikeKey(string postId, string userId)
         => $"{postId}::{userId}";
+
+    private static string BuildCommentVoteKey(string postId, string commentId, string userId)
+        => $"{postId}::{commentId}::{userId}";
 }

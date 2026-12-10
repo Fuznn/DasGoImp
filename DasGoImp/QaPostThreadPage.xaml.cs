@@ -8,8 +8,10 @@ public partial class QaPostThreadPage : ContentPage
 {
     private readonly QaPost _post;
     private readonly bool _focusCommentInput;
+    private readonly List<QaComment> _allComments = [];
     private readonly ObservableCollection<QaComment> _comments = [];
     private QaComment? _editingComment;
+    private QaComment? _replyingToComment;
     private bool _hasAppliedInitialFocus;
     private bool _isSubmitting;
     private bool _isLiking;
@@ -47,12 +49,12 @@ public partial class QaPostThreadPage : ContentPage
         SetLoading(true);
         try
         {
-            var loaded = await AppDataServices.Qa.GetCommentsAsync(_post.Id);
-            _comments.Clear();
-            foreach (var item in loaded)
-                _comments.Add(item);
+            var loaded = await AppDataServices.Qa.GetCommentsAsync(_post.Id, AuthService.CurrentUser?.Id);
+            _allComments.Clear();
+            _allComments.AddRange(loaded);
+            RebuildThreadedComments();
 
-            _post.UpdateCommentsCount(_comments.Count);
+            _post.UpdateCommentsCount(_allComments.Count);
             UpdateCommentsHeader();
         }
         catch (Exception ex)
@@ -65,6 +67,14 @@ public partial class QaPostThreadPage : ContentPage
         }
     }
 
+    private void RebuildThreadedComments()
+    {
+        var ordered = QaCommentTreeBuilder.BuildThreadedList(_allComments);
+        _comments.Clear();
+        foreach (var item in ordered)
+            _comments.Add(item);
+    }
+
     private async void OnSendCommentClicked(object? sender, EventArgs e)
     {
         if (_isSubmitting)
@@ -75,6 +85,7 @@ public partial class QaPostThreadPage : ContentPage
             return;
 
         var editingTarget = _editingComment;
+        var replyTarget = _replyingToComment;
         _isSubmitting = true;
         SendButton.IsEnabled = false;
         SendButton.Text = "...";
@@ -87,7 +98,7 @@ public partial class QaPostThreadPage : ContentPage
             {
                 var updated = await AppDataServices.Qa.UpdateCommentAsync(_post.Id, editingTarget.Id, userId, body);
                 editingTarget.UpdateBody(updated.Body, markEdited: true);
-                ExitCommentEditMode();
+                ExitComposerMode();
             }
             else
             {
@@ -96,13 +107,17 @@ public partial class QaPostThreadPage : ContentPage
                     _post.Id,
                     userId,
                     authorName,
-                    body);
+                    body,
+                    parentCommentId: replyTarget?.Id,
+                    replyToAuthor: replyTarget?.Author);
 
-                CommentEntry.Text = string.Empty;
-                _comments.Add(comment);
-                _post.UpdateCommentsCount(Math.Max(commentsCount, _comments.Count));
+                _allComments.Add(comment);
+                RebuildThreadedComments();
+                ExitComposerMode();
+
+                _post.UpdateCommentsCount(Math.Max(commentsCount, _allComments.Count));
                 UpdateCommentsHeader();
-                CommentsList.ScrollTo(comment, position: ScrollToPosition.End, animate: true);
+                CommentsList.ScrollTo(comment, position: ScrollToPosition.MakeVisible, animate: true);
             }
         }
         catch (Exception ex)
@@ -114,7 +129,7 @@ public partial class QaPostThreadPage : ContentPage
         }
         finally
         {
-            SendButton.Text = _editingComment is null ? "Send" : "Save";
+            SendButton.Text = ResolveSendButtonText();
             SendButton.IsEnabled = true;
             _isSubmitting = false;
         }
@@ -161,75 +176,6 @@ public partial class QaPostThreadPage : ContentPage
         }
     }
 
-    private async void OnCommentOptionsClicked(object? sender, EventArgs e)
-    {
-        if (sender is not Button { CommandParameter: QaComment comment } || !comment.IsOwnedByCurrentUser)
-            return;
-
-        var action = await DisplayActionSheet("Comment Options", "Cancel", "Delete Comment", "Edit Comment");
-        if (action == "Edit Comment")
-        {
-            EnterCommentEditMode(comment);
-        }
-        else if (action == "Delete Comment")
-        {
-            await ConfirmAndDeleteCommentAsync(comment);
-        }
-    }
-
-    private void EnterCommentEditMode(QaComment comment)
-    {
-        _editingComment = comment;
-        EditingBanner.IsVisible = true;
-        CommentEntry.Text = comment.Body;
-        SendButton.Text = "Save";
-        CommentEntry.Focus();
-    }
-
-    private void ExitCommentEditMode()
-    {
-        _editingComment = null;
-        EditingBanner.IsVisible = false;
-        CommentEntry.Text = string.Empty;
-        SendButton.Text = "Send";
-    }
-
-    private void OnCancelEditClicked(object? sender, EventArgs e)
-    {
-        ExitCommentEditMode();
-    }
-
-    private async Task ConfirmAndDeleteCommentAsync(QaComment comment)
-    {
-        var confirm = await DisplayAlert(
-            "Delete Comment",
-            "Remove this comment?",
-            "Delete",
-            "Cancel");
-
-        if (!confirm)
-            return;
-
-        if (ReferenceEquals(_editingComment, comment))
-            ExitCommentEditMode();
-
-        try
-        {
-            var userId = AuthService.CurrentUser?.Id ?? "guest";
-            var (deleted, commentsCount) = await AppDataServices.Qa.DeleteCommentAsync(_post.Id, comment.Id, userId);
-            if (deleted)
-            {
-                _comments.Remove(comment);
-                _post.UpdateCommentsCount(Math.Min(commentsCount, _comments.Count));
-                UpdateCommentsHeader();
-            }
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Unable to delete comment", ex.Message, "OK");
-        }
-    }
-
     private async void OnLikeClicked(object? sender, EventArgs e)
     {
         if (_isLiking)
@@ -254,6 +200,7 @@ public partial class QaPostThreadPage : ContentPage
 
     private void OnFocusCommentClicked(object? sender, EventArgs e)
     {
+        ExitComposerMode();
         CommentEntry.Focus();
     }
 
@@ -276,5 +223,14 @@ public partial class QaPostThreadPage : ContentPage
     {
         var count = _post.Comments;
         CommentsHeaderLabel.Text = count == 0 ? "Comments" : $"Comments ({count})";
+    }
+
+    private string ResolveSendButtonText()
+    {
+        if (_editingComment is not null)
+            return "Save";
+        if (_replyingToComment is not null)
+            return "Reply";
+        return "Send";
     }
 }
