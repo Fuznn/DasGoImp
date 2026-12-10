@@ -14,7 +14,8 @@
                     Padding="0"
                     Clicked="OnCancelClicked"
                     SemanticProperties.Hint="Cancel new post" />
-            <Label Grid.Column="1"
+            <Label x:Name="HeaderTitleLabel"
+                   Grid.Column="1"
                    Text="NEW POST"
                    TextColor="White"
                    FontSize="20"
@@ -25,7 +26,8 @@
 
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="24,30" Spacing="16">
-                <Label Text="Ask the community"
+                <Label x:Name="SubtitleLabel"
+                       Text="Ask the community"
                        FontSize="24"
                        FontAttributes="Bold"
                        TextColor="#292929" />
@@ -66,7 +68,8 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <Button Grid.Row="2"
+        <Button x:Name="SubmitButton"
+                Grid.Row="2"
                 Text="Post"
                 TextColor="White"
                 FontSize="17"

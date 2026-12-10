@@ -103,7 +103,8 @@ public static class FirestoreDocumentMapper
             Body = GetString(fields, "body"),
             LikesCount = GetInt(fields, "likesCount"),
             CommentsCount = GetInt(fields, "commentsCount"),
-            CreatedAtUtc = GetTimestamp(fields, "createdAtUtc")
+            CreatedAtUtc = GetTimestamp(fields, "createdAtUtc"),
+            UpdatedAtUtc = GetOptionalTimestamp(fields, "updatedAtUtc")
         };
 
         var likedBy = GetStringSet(fields, "likedByUserIds");
@@ -133,7 +134,8 @@ public static class FirestoreDocumentMapper
             AuthorUserId = GetString(fields, "authorUserId"),
             AuthorName = GetString(fields, "authorName"),
             Body = GetString(fields, "body"),
-            CreatedAtUtc = GetTimestamp(fields, "createdAtUtc")
+            CreatedAtUtc = GetTimestamp(fields, "createdAtUtc"),
+            UpdatedAtUtc = GetOptionalTimestamp(fields, "updatedAtUtc")
         };
     }
 
@@ -234,6 +236,25 @@ public static class FirestoreDocumentMapper
             out var parsed)
             ? parsed
             : DateTime.UtcNow;
+    }
+
+    public static DateTime? GetOptionalTimestamp(JsonElement fields, string name)
+    {
+        if (fields.ValueKind != JsonValueKind.Object ||
+            !fields.TryGetProperty(name, out var fieldObj) ||
+            !fieldObj.TryGetProperty("timestampValue", out var tsProp) ||
+            tsProp.ValueKind != JsonValueKind.String)
+        {
+            return null;
+        }
+
+        return DateTime.TryParse(
+            tsProp.GetString(),
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+            out var parsed)
+            ? parsed
+            : null;
     }
 
     public static HashSet<string> GetStringSet(JsonElement fields, string name)

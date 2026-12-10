@@ -103,6 +103,51 @@ public partial class QaPage : ContentPage
         }
     }
 
+    private async void OnPostOptionsClicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: QaPost post } || !post.IsOwnedByCurrentUser)
+            return;
+
+        var action = await DisplayActionSheet("Post Options", "Cancel", "Delete Post", "Edit Post");
+        if (action == "Edit Post")
+        {
+            var editPage = new AddPostPage(post);
+            editPage.PostUpdated += _ => RefreshFilteredPosts();
+            await Navigation.PushModalAsync(editPage);
+        }
+        else if (action == "Delete Post")
+        {
+            await ConfirmAndDeletePostAsync(post);
+        }
+    }
+
+    private async Task ConfirmAndDeletePostAsync(QaPost post)
+    {
+        var confirm = await DisplayAlert(
+            "Delete Post",
+            "Delete this post and all of its comments? This cannot be undone.",
+            "Delete",
+            "Cancel");
+
+        if (!confirm)
+            return;
+
+        try
+        {
+            var userId = AuthService.CurrentUser?.Id ?? "guest";
+            var deleted = await AppDataServices.Qa.DeletePostAsync(post.Id, userId);
+            if (deleted)
+            {
+                _posts.RemoveAll(p => string.Equals(p.Id, post.Id, StringComparison.Ordinal));
+                RefreshFilteredPosts();
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Unable to delete post", ex.Message, "OK");
+        }
+    }
+
     private async void OnPostTapped(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is QaPost post)
@@ -123,7 +168,14 @@ public partial class QaPage : ContentPage
         _isNavigating = true;
         try
         {
-            await Navigation.PushAsync(new QaPostThreadPage(post, focusCommentInput));
+            var threadPage = new QaPostThreadPage(post, focusCommentInput);
+            threadPage.PostDeleted += postId =>
+            {
+                _posts.RemoveAll(p => string.Equals(p.Id, postId, StringComparison.Ordinal));
+                RefreshFilteredPosts();
+            };
+
+            await Navigation.PushAsync(threadPage);
         }
         finally
         {

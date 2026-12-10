@@ -57,4 +57,29 @@ public interface IQaRepository
         string authorName,
         string body,
         CancellationToken cancellationToken = default);
+
+    Task<QaPost> UpdatePostAsync(
+        string postId,
+        string userId,
+        string title,
+        string body,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> DeletePostAsync(
+        string postId,
+        string userId,
+        CancellationToken cancellationToken = default);
+
+    Task<QaComment> UpdateCommentAsync(
+        string postId,
+        string commentId,
+        string userId,
+        string body,
+        CancellationToken cancellationToken = default);
+
+    Task<(bool Deleted, int CommentsCount)> DeleteCommentAsync(
+        string postId,
+        string commentId,
+        string userId,
+        CancellationToken cancellationToken = default);
 }

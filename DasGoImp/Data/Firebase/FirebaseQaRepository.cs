@@ -3,7 +3,7 @@ namespace DasGoImp.Data.Firebase;
 /// <summary>
 /// Cloud Firestore implementation of <see cref="IQaRepository"/> stored under qaPosts/{postId}.
 /// </summary>
-public sealed class FirebaseQaRepository : IQaRepository
+public sealed partial class FirebaseQaRepository : IQaRepository
 {
     private const string CollectionPath = "qaPosts";
     private readonly FirestoreRestClient _firestore;
@@ -56,6 +56,89 @@ public sealed class FirebaseQaRepository : IQaRepository
         return MapToQaPost(entity, [], userKey);
     }
 
+    public async Task<QaPost> UpdatePostAsync(
+        string postId,
+        string userId,
+        string title,
+        string body,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var userKey = NormalizeUserKey(userId);
+        var docPath = $"{CollectionPath}/{Uri.EscapeDataString(postId)}";
+
+        using var doc = await _firestore.GetDocumentAsync(docPath, cancellationToken);
+        if (doc is null)
+            throw new FirebaseException("Post not found.", "NOT_FOUND");
+
+        var (entity, likedBy) = FirestoreDocumentMapper.ToQaPostRecord(doc.RootElement);
+        if (!string.Equals(entity.AuthorUserId, userKey, StringComparison.Ordinal))
+            throw new FirebaseException("You can only edit your own posts.", "PERMISSION_DENIED");
+
+        entity.Title = title.Trim();
+        entity.Body = body.Trim();
+        entity.UpdatedAtUtc = DateTime.UtcNow;
+
+        var patchFields = new Dictionary<string, object>
+        {
+            ["title"] = FirestoreDocumentMapper.StringField(entity.Title),
+            ["body"] = FirestoreDocumentMapper.StringField(entity.Body),
+            ["updatedAtUtc"] = FirestoreDocumentMapper.TimestampField(entity.UpdatedAtUtc.Value)
+        };
+
+        using var _ = await _firestore.UpsertDocumentAsync(
+            docPath,
+            patchFields,
+            ["title", "body", "updatedAtUtc"],
+            cancellationToken);
+
+        return MapToQaPost(entity, likedBy, userKey);
+    }
+
+    public async Task<bool> DeletePostAsync(
+        string postId,
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (string.IsNullOrWhiteSpace(postId))
+            return false;
+
+        var userKey = NormalizeUserKey(userId);
+        var escapedPostId = Uri.EscapeDataString(postId);
+        var docPath = $"{CollectionPath}/{escapedPostId}";
+
+        using var doc = await _firestore.GetDocumentAsync(docPath, cancellationToken);
+        if (doc is null)
+            return false;
+
+        var (entity, _) = FirestoreDocumentMapper.ToQaPostRecord(doc.RootElement);
+        if (!string.Equals(entity.AuthorUserId, userKey, StringComparison.Ordinal))
+            throw new FirebaseException("You can only delete your own posts.", "PERMISSION_DENIED");
+
+        var commentsPath = $"{docPath}/comments";
+        var commentDocs = await _firestore.ListDocumentsAsync(commentsPath, cancellationToken: cancellationToken);
+        foreach (var commentDoc in commentDocs)
+        {
+            var commentId = FirestoreDocumentMapper.ExtractDocumentId(commentDoc);
+            if (string.IsNullOrWhiteSpace(commentId))
+                continue;
+
+            try
+            {
+                await _firestore.DeleteDocumentAsync(
+                    $"{commentsPath}/{Uri.EscapeDataString(commentId)}",
+                    cancellationToken);
+            }
+            catch
+            {
+                // Best-effort cleanup so the parent post is still deleted.
+            }
+        }
+
+        return await _firestore.DeleteDocumentAsync(docPath, cancellationToken);
+    }
+
     public async Task<(bool IsLiked, int LikesCount)> ToggleLikeAsync(
         string postId,
         string userId,
@@ -103,68 +186,6 @@ public sealed class FirebaseQaRepository : IQaRepository
         return (isLiked, newLikesCount);
     }
 
-    public async Task<IReadOnlyList<QaComment>> GetCommentsAsync(
-        string postId,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (string.IsNullOrWhiteSpace(postId))
-            return [];
-
-        var commentsPath = $"{CollectionPath}/{Uri.EscapeDataString(postId)}/comments";
-        var docs = await _firestore.ListDocumentsAsync(commentsPath, cancellationToken: cancellationToken);
-
-        return docs
-            .Select(doc => FirestoreDocumentMapper.ToQaCommentEntity(doc, postId))
-            .OrderBy(entity => entity.CreatedAtUtc)
-            .Select(MapToQaComment)
-            .ToList();
-    }
-
-    public async Task<(QaComment Comment, int CommentsCount)> AddCommentAsync(
-        string postId,
-        string authorUserId,
-        string authorName,
-        string body,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var userKey = NormalizeUserKey(authorUserId);
-        var entity = new QaCommentEntity
-        {
-            Id = Guid.NewGuid().ToString("N"),
-            PostId = postId,
-            AuthorUserId = userKey,
-            AuthorName = string.IsNullOrWhiteSpace(authorName) ? "u/Guest" : authorName.Trim(),
-            Body = body.Trim(),
-            CreatedAtUtc = DateTime.UtcNow
-        };
-
-        var escapedPostId = Uri.EscapeDataString(postId);
-        var commentPath = $"{CollectionPath}/{escapedPostId}/comments/{Uri.EscapeDataString(entity.Id)}";
-        var fields = FirestoreDocumentMapper.ToQaCommentFields(entity);
-        using var _ = await _firestore.UpsertDocumentAsync(commentPath, fields, cancellationToken: cancellationToken);
-
-        var postPath = $"{CollectionPath}/{escapedPostId}";
-        using var postDoc = await _firestore.GetDocumentAsync(postPath, cancellationToken);
-        var existingCount = postDoc is not null
-            ? FirestoreDocumentMapper.ToQaPostRecord(postDoc.RootElement).Entity.CommentsCount
-            : 0;
-        var newCommentsCount = Math.Max(1, existingCount + 1);
-
-        var patchFields = new Dictionary<string, object>
-        {
-            ["commentsCount"] = FirestoreDocumentMapper.IntField(newCommentsCount)
-        };
-        using var __ = await _firestore.UpsertDocumentAsync(
-            postPath,
-            patchFields,
-            ["commentsCount"],
-            cancellationToken);
-
-        return (MapToQaComment(entity), newCommentsCount);
-    }
-
     private static QaPost MapToQaPost(
         QaPostEntity entity,
         IReadOnlyCollection<string> likedByUserIds,
@@ -185,7 +206,8 @@ public sealed class FirebaseQaRepository : IQaRepository
             entity.CreatedAtUtc,
             entity.LikesCount,
             isLiked,
-            entity.CommentsCount);
+            entity.CommentsCount,
+            entity.UpdatedAtUtc.HasValue);
     }
 
     private static QaComment MapToQaComment(QaCommentEntity entity)
@@ -197,7 +219,8 @@ public sealed class FirebaseQaRepository : IQaRepository
             entity.AuthorName,
             entity.Body,
             FormatRelativeAge(entity.CreatedAtUtc),
-            entity.CreatedAtUtc);
+            entity.CreatedAtUtc,
+            entity.UpdatedAtUtc.HasValue);
     }
 
     private static string FormatRelativeAge(DateTime createdAtUtc)

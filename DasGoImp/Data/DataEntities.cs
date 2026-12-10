@@ -61,6 +61,7 @@ public sealed class QaPostEntity
     public int LikesCount { get; set; }
     public int CommentsCount { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
     public string? DisplayAgeOverride { get; set; }
 }
 
@@ -85,4 +86,5 @@ public sealed class QaCommentEntity
     public string AuthorName { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
 }

@@ -3,7 +3,7 @@ namespace DasGoImp.Data;
 /// <summary>
 /// Session-scoped local implementation of <see cref="IQaRepository"/> ready to swap for a database backend.
 /// </summary>
-public sealed class LocalQaRepository : IQaRepository
+public sealed partial class LocalQaRepository : IQaRepository
 {
     private readonly object _syncLock = new();
     private readonly List<QaPostEntity> _posts =
@@ -84,6 +84,55 @@ public sealed class LocalQaRepository : IQaRepository
         }
     }
 
+    public Task<QaPost> UpdatePostAsync(
+        string postId,
+        string userId,
+        string title,
+        string body,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var userKey = NormalizeUserKey(userId);
+
+        lock (_syncLock)
+        {
+            var entity = _posts.FirstOrDefault(post => string.Equals(post.Id, postId, StringComparison.Ordinal))
+                ?? throw new InvalidOperationException("Post not found.");
+
+            if (!string.Equals(entity.AuthorUserId, userKey, StringComparison.Ordinal))
+                throw new UnauthorizedAccessException("You can only edit your own posts.");
+
+            entity.Title = title.Trim();
+            entity.Body = body.Trim();
+            entity.UpdatedAtUtc = DateTime.UtcNow;
+
+            return Task.FromResult(MapToQaPost(entity, userKey));
+        }
+    }
+
+    public Task<bool> DeletePostAsync(
+        string postId,
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var userKey = NormalizeUserKey(userId);
+
+        lock (_syncLock)
+        {
+            var entity = _posts.FirstOrDefault(post => string.Equals(post.Id, postId, StringComparison.Ordinal));
+            if (entity is null)
+                return Task.FromResult(false);
+
+            if (!string.Equals(entity.AuthorUserId, userKey, StringComparison.Ordinal))
+                throw new UnauthorizedAccessException("You can only delete your own posts.");
+
+            _posts.Remove(entity);
+            _comments.RemoveAll(comment => string.Equals(comment.PostId, postId, StringComparison.Ordinal));
+            return Task.FromResult(true);
+        }
+    }
+
     public Task<(bool IsLiked, int LikesCount)> ToggleLikeAsync(
         string postId,
         string userId,
@@ -116,62 +165,6 @@ public sealed class LocalQaRepository : IQaRepository
         }
     }
 
-    public Task<IReadOnlyList<QaComment>> GetCommentsAsync(
-        string postId,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (string.IsNullOrWhiteSpace(postId))
-            return Task.FromResult<IReadOnlyList<QaComment>>([]);
-
-        lock (_syncLock)
-        {
-            var result = _comments
-                .Where(comment => string.Equals(comment.PostId, postId, StringComparison.Ordinal))
-                .OrderBy(comment => comment.CreatedAtUtc)
-                .Select(MapToQaComment)
-                .ToList();
-
-            return Task.FromResult<IReadOnlyList<QaComment>>(result);
-        }
-    }
-
-    public Task<(QaComment Comment, int CommentsCount)> AddCommentAsync(
-        string postId,
-        string authorUserId,
-        string authorName,
-        string body,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var userKey = NormalizeUserKey(authorUserId);
-
-        lock (_syncLock)
-        {
-            var entity = new QaCommentEntity
-            {
-                Id = Guid.NewGuid().ToString("N"),
-                PostId = postId,
-                AuthorUserId = userKey,
-                AuthorName = string.IsNullOrWhiteSpace(authorName) ? "u/Guest" : authorName.Trim(),
-                Body = body.Trim(),
-                CreatedAtUtc = DateTime.UtcNow
-            };
-
-            _comments.Add(entity);
-
-            var post = _posts.FirstOrDefault(item => string.Equals(item.Id, postId, StringComparison.Ordinal));
-            var count = 1;
-            if (post is not null)
-            {
-                post.CommentsCount += 1;
-                count = post.CommentsCount;
-            }
-
-            return Task.FromResult((MapToQaComment(entity), count));
-        }
-    }
-
     private QaPost MapToQaPost(QaPostEntity entity, string userKey)
     {
         var isLiked = _sessionLikes.Contains(BuildLikeKey(entity.Id, userKey));
@@ -189,7 +182,8 @@ public sealed class LocalQaRepository : IQaRepository
             entity.CreatedAtUtc,
             entity.LikesCount,
             isLiked,
-            entity.CommentsCount);
+            entity.CommentsCount,
+            entity.UpdatedAtUtc.HasValue);
     }
 
     private static QaComment MapToQaComment(QaCommentEntity entity)
@@ -201,7 +195,8 @@ public sealed class LocalQaRepository : IQaRepository
             entity.AuthorName,
             entity.Body,
             FormatRelativeAge(entity.CreatedAtUtc),
-            entity.CreatedAtUtc);
+            entity.CreatedAtUtc,
+            entity.UpdatedAtUtc.HasValue);
     }
 
     private static string FormatRelativeAge(DateTime createdAtUtc)

@@ -58,32 +58,48 @@
                                                               CommandParameter="{Binding .}" />
                                     </Border.GestureRecognizers>
                                     <VerticalStackLayout Spacing="0">
-                                        <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
-                                            <Border WidthRequest="39"
-                                                    HeightRequest="39"
-                                                    StrokeThickness="0"
-                                                    BackgroundColor="#68D642"
-                                                    StrokeShape="RoundRectangle 20">
-                                                <Label Text="♙"
-                                                       TextColor="White"
-                                                       FontSize="24"
-                                                       HorizontalOptions="Center"
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                                                <Border WidthRequest="39"
+                                                        HeightRequest="39"
+                                                        StrokeThickness="0"
+                                                        BackgroundColor="#68D642"
+                                                        StrokeShape="RoundRectangle 20">
+                                                    <Label Text="♙"
+                                                           TextColor="White"
+                                                           FontSize="24"
+                                                           HorizontalOptions="Center"
+                                                           VerticalOptions="Center" />
+                                                </Border>
+                                                <Label Text="{Binding Author}"
+                                                       FontSize="17"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#111111"
                                                        VerticalOptions="Center" />
-                                            </Border>
-                                            <Label Text="{Binding Author}"
-                                                   FontSize="17"
-                                                   FontAttributes="Bold"
-                                                   TextColor="#111111"
-                                                   VerticalOptions="Center" />
-                                            <Label Text="•"
-                                                   FontSize="16"
-                                                   TextColor="#999999"
-                                                   VerticalOptions="Center" />
-                                            <Label Text="{Binding Age}"
-                                                   FontSize="16"
-                                                   TextColor="#999999"
-                                                   VerticalOptions="Center" />
-                                        </HorizontalStackLayout>
+                                                <Label Text="•"
+                                                       FontSize="16"
+                                                       TextColor="#999999"
+                                                       VerticalOptions="Center" />
+                                                <Label Text="{Binding Age}"
+                                                       FontSize="16"
+                                                       TextColor="#999999"
+                                                       VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+
+                                            <Button Grid.Column="1"
+                                                    Text="⋯"
+                                                    FontSize="20"
+                                                    TextColor="#888888"
+                                                    BackgroundColor="Transparent"
+                                                    Padding="6,0"
+                                                    MinimumWidthRequest="36"
+                                                    MinimumHeightRequest="36"
+                                                    VerticalOptions="Center"
+                                                    IsVisible="{Binding IsOwnedByCurrentUser}"
+                                                    CommandParameter="{Binding .}"
+                                                    Clicked="OnPostOptionsClicked"
+                                                    SemanticProperties.Hint="Post options" />
+                                        </Grid>
 
                                         <Label Text="{Binding Title}"
                                                FontSize="19"
@@ -93,6 +109,7 @@
                                         <Label Text="{Binding Body}"
                                                FontSize="16"
                                                TextColor="#111111"
+                                               IsVisible="{Binding HasBody}"
                                                Margin="12,0,0,19" />
 
                                         <HorizontalStackLayout Spacing="22" Margin="16,0,0,0">

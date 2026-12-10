@@ -9,6 +9,7 @@ public partial class QaPostThreadPage : ContentPage
     private readonly QaPost _post;
     private readonly bool _focusCommentInput;
     private readonly ObservableCollection<QaComment> _comments = [];
+    private QaComment? _editingComment;
     private bool _hasAppliedInitialFocus;
     private bool _isSubmitting;
     private bool _isLiking;
@@ -20,10 +21,12 @@ public partial class QaPostThreadPage : ContentPage
         _focusCommentInput = focusCommentInput;
 
         PostCardContainer.BindingContext = _post;
-        PostBodyLabel.IsVisible = !string.IsNullOrWhiteSpace(_post.Body);
+        PostOptionsButton.IsVisible = _post.IsOwnedByCurrentUser;
         CommentsList.ItemsSource = _comments;
         UpdateCommentsHeader();
     }
+
+    public event Action<string>? PostDeleted;
 
     protected override async void OnAppearing()
     {
@@ -49,9 +52,7 @@ public partial class QaPostThreadPage : ContentPage
             foreach (var item in loaded)
                 _comments.Add(item);
 
-            if (_comments.Count > _post.Comments)
-                _post.UpdateCommentsCount(_comments.Count);
-
+            _post.UpdateCommentsCount(_comments.Count);
             UpdateCommentsHeader();
         }
         catch (Exception ex)
@@ -73,36 +74,159 @@ public partial class QaPostThreadPage : ContentPage
         if (string.IsNullOrWhiteSpace(body))
             return;
 
+        var editingTarget = _editingComment;
         _isSubmitting = true;
         SendButton.IsEnabled = false;
         SendButton.Text = "...";
+
         try
         {
             var userId = AuthService.CurrentUser?.Id ?? "guest";
-            var authorName = AuthService.CurrentDisplayUsername;
 
-            var (comment, commentsCount) = await AppDataServices.Qa.AddCommentAsync(
-                _post.Id,
-                userId,
-                authorName,
-                body);
+            if (editingTarget is not null)
+            {
+                var updated = await AppDataServices.Qa.UpdateCommentAsync(_post.Id, editingTarget.Id, userId, body);
+                editingTarget.UpdateBody(updated.Body, markEdited: true);
+                ExitCommentEditMode();
+            }
+            else
+            {
+                var authorName = AuthService.CurrentDisplayUsername;
+                var (comment, commentsCount) = await AppDataServices.Qa.AddCommentAsync(
+                    _post.Id,
+                    userId,
+                    authorName,
+                    body);
 
-            CommentEntry.Text = string.Empty;
-            _comments.Add(comment);
-            _post.UpdateCommentsCount(Math.Max(commentsCount, _comments.Count));
-            UpdateCommentsHeader();
-
-            CommentsList.ScrollTo(comment, position: ScrollToPosition.End, animate: true);
+                CommentEntry.Text = string.Empty;
+                _comments.Add(comment);
+                _post.UpdateCommentsCount(Math.Max(commentsCount, _comments.Count));
+                UpdateCommentsHeader();
+                CommentsList.ScrollTo(comment, position: ScrollToPosition.End, animate: true);
+            }
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Unable to post comment", ex.Message, "OK");
+            await DisplayAlert(
+                editingTarget is null ? "Unable to post comment" : "Unable to update comment",
+                ex.Message,
+                "OK");
         }
         finally
         {
-            SendButton.Text = "Send";
+            SendButton.Text = _editingComment is null ? "Send" : "Save";
             SendButton.IsEnabled = true;
             _isSubmitting = false;
+        }
+    }
+
+    private async void OnPostOptionsClicked(object? sender, EventArgs e)
+    {
+        if (!_post.IsOwnedByCurrentUser)
+            return;
+
+        var action = await DisplayActionSheet("Post Options", "Cancel", "Delete Post", "Edit Post");
+        if (action == "Edit Post")
+        {
+            await Navigation.PushModalAsync(new AddPostPage(_post));
+            return;
+        }
+
+        if (action == "Delete Post")
+        {
+            var confirm = await DisplayAlert(
+                "Delete Post",
+                "Delete this post and all of its comments? This cannot be undone.",
+                "Delete",
+                "Cancel");
+
+            if (!confirm)
+                return;
+
+            try
+            {
+                var userId = AuthService.CurrentUser?.Id ?? "guest";
+                var deleted = await AppDataServices.Qa.DeletePostAsync(_post.Id, userId);
+                if (deleted)
+                {
+                    PostDeleted?.Invoke(_post.Id);
+                    if (Navigation.NavigationStack.Count > 1)
+                        await Navigation.PopAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Unable to delete post", ex.Message, "OK");
+            }
+        }
+    }
+
+    private async void OnCommentOptionsClicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: QaComment comment } || !comment.IsOwnedByCurrentUser)
+            return;
+
+        var action = await DisplayActionSheet("Comment Options", "Cancel", "Delete Comment", "Edit Comment");
+        if (action == "Edit Comment")
+        {
+            EnterCommentEditMode(comment);
+        }
+        else if (action == "Delete Comment")
+        {
+            await ConfirmAndDeleteCommentAsync(comment);
+        }
+    }
+
+    private void EnterCommentEditMode(QaComment comment)
+    {
+        _editingComment = comment;
+        EditingBanner.IsVisible = true;
+        CommentEntry.Text = comment.Body;
+        SendButton.Text = "Save";
+        CommentEntry.Focus();
+    }
+
+    private void ExitCommentEditMode()
+    {
+        _editingComment = null;
+        EditingBanner.IsVisible = false;
+        CommentEntry.Text = string.Empty;
+        SendButton.Text = "Send";
+    }
+
+    private void OnCancelEditClicked(object? sender, EventArgs e)
+    {
+        ExitCommentEditMode();
+    }
+
+    private async Task ConfirmAndDeleteCommentAsync(QaComment comment)
+    {
+        var confirm = await DisplayAlert(
+            "Delete Comment",
+            "Remove this comment?",
+            "Delete",
+            "Cancel");
+
+        if (!confirm)
+            return;
+
+        if (ReferenceEquals(_editingComment, comment))
+            ExitCommentEditMode();
+
+        try
+        {
+            var userId = AuthService.CurrentUser?.Id ?? "guest";
+            var (deleted, commentsCount) = await AppDataServices.Qa.DeleteCommentAsync(_post.Id, comment.Id, userId);
+            if (deleted)
+            {
+                _comments.Remove(comment);
+                _post.UpdateCommentsCount(Math.Min(commentsCount, _comments.Count));
+                UpdateCommentsHeader();
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Unable to delete comment", ex.Message, "OK");
         }
     }
 
@@ -150,8 +274,7 @@ public partial class QaPostThreadPage : ContentPage
 
     private void UpdateCommentsHeader()
     {
-        var count = Math.Max(_post.Comments, _comments.Count);
+        var count = _post.Comments;
         CommentsHeaderLabel.Text = count == 0 ? "Comments" : $"Comments ({count})";
     }
 }
-
